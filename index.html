@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="기프티콘함" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>기프티콘함</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface-sub: #F1F3F5;
+      --text: #191F28;
+      --text-sub: #4E5968;
+      --text-muted: #8B95A1;
+      --border: #E5E8EB;
+      --primary: #1B64DA;
+      --primary-soft: #E8F3FF;
+      --danger: #D92D20;
+      --danger-soft: #FEF3F2;
+      --warn: #B54708;
+      --warn-soft: #FFFAEB;
+      --success: #067647;
+      --success-soft: #ECFDF3;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      padding-bottom: calc(90px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background-color: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 44px;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:active {
+      opacity: 0.78;
+    }
+
+    button.primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    button.danger {
+      background-color: var(--danger-soft);
+      border-color: #FECDCA;
+      color: var(--danger);
+    }
+
+    button.ghost {
+      background-color: var(--surface-sub);
+      border-color: var(--border);
+      color: var(--text-sub);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background-color: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .tab-btn.active {
+      background-color: var(--text);
+      border-color: var(--text);
+      color: #FFFFFF;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 14px 4px;
+    }
+
+    .summary-strip {
+      padding: 8px 14px 4px;
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-select {
+      width: auto;
+      min-width: 132px;
+      font-size: 13px;
+      padding: 0 10px;
+      min-height: 44px;
+      background-color: var(--surface);
+    }
+
+    .coupon-list {
+      padding: 8px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.used {
+      opacity: 0.72;
+      background-color: #FAFAFB;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-sub);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: var(--surface-sub);
+      color: var(--text-sub);
+    }
+
+    .badge.urgent {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge.soon {
+      background-color: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.ok {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.done {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .coupon-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2px 0 4px;
+      word-break: break-word;
+    }
+
+    .coupon-meta {
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .code-box {
+      background-color: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      word-break: break-all;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .card-actions-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .empty-state {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-sub);
+    }
+
+    .fab-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      background-color: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 18px 14px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn.selected {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ocr-box {
+      background-color: var(--surface-sub);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ocr-status {
+      font-size: 13px;
+      color: var(--text-sub);
+      word-break: break-word;
+    }
+
+    .compare-box {
+      background-color: var(--warn-soft);
+      border: 1px solid #FEDF89;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--warn);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-box.show {
+      display: flex;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #FFFFFF;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-check {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-sub);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .chip-check.selected {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background-color: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-box {
+      background-color: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .barcode-canvas {
+      width: 100%;
+      max-width: 340px;
+      height: 76px;
+      margin: 0 auto;
+      display: block;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .full-img-view {
+      width: 100%;
+      max-height: 46dvh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(84px + var(--safe-bottom));
+      background-color: #191F28;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      display: none;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <h1 class="brand-title">기프티콘함</h1>
+        <button type="button" id="storageBadge" class="sync-badge">저장소 확인 중</button>
+      </div>
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="브랜드, 상품명, 쿠폰 번호 검색" />
+      </div>
+      <div class="filter-tabs" role="tablist">
+        <button class="tab-btn active" data-filter="active">사용 가능</button>
+        <button class="tab-btn" data-filter="soon">임박 (7일)</button>
+        <button class="tab-btn" data-filter="expired">만료됨</button>
+        <button class="tab-btn" data-filter="used">사용 완료</button>
+        <button class="tab-btn" data-filter="all">전체</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button type="button" class="ghost" id="openIcsBtn">캘린더(.ics)</button>
+      <button type="button" class="ghost" id="backupJsonBtn">JSON 백업</button>
+      <button type="button" class="ghost" id="openRestoreBtn">JSON 복원</button>
+      <input id="restoreFileInput" type="file" accept=".json,application/json" hidden />
+    </div>
+
+    <div class="summary-strip">
+      <span id="summaryCount">0개</span>
+      <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
+        <option value="expiry-asc">만료 임박순</option>
+        <option value="created-desc">최신 등록순</option>
+        <option value="brand-asc">브랜드순</option>
+      </select>
+    </div>
+
+    <main id="couponList" class="coupon-list"></main>
+
+    <div class="fab-bar">
+      <button type="button" class="ghost" id="quickPhotoBtn">사진으로 등록</button>
+      <button type="button" class="primary" id="quickManualBtn">직접 등록</button>
+      <input id="quickPhotoInput" type="file" accept="image/*" hidden />
+    </div>
+  </div>
+
+  <!-- 등록/수정 모달 -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="editModalTitle" class="modal-title">기프티콘 등록</h2>
+        <button type="button" class="ghost" id="closeEditModal">닫기</button>
+      </div>
+
+      <div class="ocr-box">
+        <div class="row-2">
+          <button type="button" id="pickImageBtn">사진 선택 / 변경</button>
+          <button type="button" id="runOcrBtn" class="ghost">이미지 다시 읽기</button>
+        </div>
+        <input id="couponImageInput" type="file" accept="image/*" hidden />
+        <img id="imagePreview" class="preview-img" alt="쿠폰 이미지 미리보기" style="display:none;" />
+        <div id="ocrStatus" class="ocr-status">사진을 올리면 브라우저 내부 OCR로만 읽고, 최종 확인 후 저장합니다. (서버 전송 없음)</div>
+      </div>
+
+      <div id="compareBox" class="compare-box">
+        <div id="compareMsg"></div>
+        <div class="row-2">
+          <button type="button" class="ghost" id="useBarcodeCodeBtn">바코드 번호 쓰기</button>
+          <button type="button" class="ghost" id="useOcrCodeBtn">글자 인식 번호 쓰기</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>쿠폰 유형</label>
+        <div class="segmented">
+          <button type="button" class="seg-btn selected" id="typeExchangeBtn" data-type="exchange">상품 교환권</button>
+          <button type="button" class="seg-btn" id="typeAmountBtn" data-type="amount">금액권</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fCode">쿠폰 번호 (필수 · 구분 문자 무관 중복 차단)</label>
+        <input id="fCode" type="text" inputmode="numeric" placeholder="예: 1234-5678-9012" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="fBrand">브랜드</label>
+          <input id="fBrand" type="text" placeholder="예: 컴포즈커피" />
+        </div>
+        <div class="field">
+          <label for="fExpiry">만료일</label>
+          <input id="fExpiry" type="date" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fTitle">상품명 / 메모</label>
+        <input id="fTitle" type="text" placeholder="예: 아메리카노(Hot), 금액권 1만원권" />
+      </div>
+
+      <div id="amountFields" class="row-2" style="display:none;">
+        <div class="field">
+          <label for="fInitialBalance">총 금액 (원)</label>
+          <input id="fInitialBalance" type="number" min="0" step="100" placeholder="예: 10000" />
+        </div>
+        <div class="field">
+          <label for="fBalance">남은 잔액 (원)</label>
+          <input id="fBalance" type="number" min="0" step="100" placeholder="예: 10000" />
+        </div>
+      </div>
+
+      <button type="button" class="primary" id="saveCouponBtn">확인 후 저장하기</button>
+    </div>
+  </div>
+
+  <!-- 상세 보기 모달 -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="detailTitle" class="modal-title">기프티콘 상세</h2>
+        <button type="button" class="ghost" id="closeDetailModal">닫기</button>
+      </div>
+      <img id="detailImage" class="full-img-view" alt="기프티콘 이미지" style="display:none;" />
+      <canvas id="detailBarcodeCanvas" class="barcode-canvas" width="340" height="76"></canvas>
+      <div class="code-box">
+        <span id="detailCodeText" class="code-text"></span>
+        <button type="button" class="ghost" id="detailCopyBtn">번호 복사</button>
+      </div>
+      <div id="detailMetaBox" class="info-box"></div>
+      <div id="detailHistoryWrap" class="field" style="display:none;">
+        <label>잔액 차감 이력</label>
+        <div id="detailHistoryList" class="history-list"></div>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="ghost" id="detailEditBtn">수정</button>
+        <button type="button" class="primary" id="detailToggleUsedBtn">사용 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 잔액 차감 모달 -->
+  <div id="deductModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">금액권 잔액 차감</h2>
+        <button type="button" class="ghost" id="closeDeductModal">닫기</button>
+      </div>
+      <div id="deductInfo" class="ocr-status"></div>
+      <div class="field">
+        <label for="deductAmountInput">사용한 금액 (원)</label>
+        <input id="deductAmountInput" type="number" min="1" step="100" placeholder="예: 4500" />
+      </div>
+      <div class="field">
+        <label for="deductNoteInput">사용 메모 (선택)</label>
+        <input id="deductNoteInput" type="text" placeholder="예: 아메리카노 결제" />
+      </div>
+      <div class="chip-grid">
+        <button type="button" class="ghost quick-deduct" data-amt="1000">+1,000원</button>
+        <button type="button" class="ghost quick-deduct" data-amt="3000">+3,000원</button>
+        <button type="button" class="ghost quick-deduct" data-amt="5000">+5,000원</button>
+        <button type="button" class="ghost quick-deduct" data-amt="10000">+10,000원</button>
+      </div>
+      <div class="field">
+        <label>최근 차감 이력</label>
+        <div id="deductHistoryList" class="history-list"></div>
+      </div>
+      <button type="button" class="primary" id="confirmDeductBtn">차감 적용</button>
+    </div>
+  </div>
+
+  <!-- 캘린더(.ics) 알림 내보내기 모달 -->
+  <div id="icsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">만료 알림 캘린더(.ics) 저장</h2>
+        <button type="button" class="ghost" id="closeIcsModal">닫기</button>
+      </div>
+      <p class="helper-text" id="icsTargetLabel">사용 가능한 기프티콘의 만료 알림을 여러 날로 골라 .ics 파일로 저장합니다.</p>
+      <div class="field">
+        <label>알림 받을 날 선택 (여러 개 동시 선택 가능)</label>
+        <div id="icsDayChips" class="chip-grid">
+          <button type="button" class="chip-check selected" data-day="0">당일</button>
+          <button type="button" class="chip-check" data-day="1">1일 전</button>
+          <button type="button" class="chip-check selected" data-day="3">3일 전</button>
+          <button type="button" class="chip-check selected" data-day="7">7일 전</button>
+          <button type="button" class="chip-check" data-day="14">14일 전</button>
+          <button type="button" class="chip-check" data-day="30">30일 전</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="icsCustomDay">직접 일수 추가 (일 전)</label>
+          <input id="icsCustomDay" type="number" min="0" max="365" placeholder="예: 5" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" class="ghost" id="addCustomDayBtn">일수 추가</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="icsAlarmTime">알림 시간</label>
+        <input id="icsAlarmTime" type="time" value="09:00" />
+      </div>
+      <div class="info-box">
+        <strong>휴대폰 캘린더에 가져오는 방법</strong>
+        <span>· 안드로이드(삼성/구글 캘린더): 내려받은 `.ics` 파일을 누르고 '캘린더로 열기' → '모두 추가'를 누르면 일정이 등록돼요.</span>
+        <span>· 아이폰(iOS 캘린더): 파일 앱 또는 Safari 다운로드에서 `.ics` 파일을 열어 '캘린더에 추가'를 누르면 바로 들어가요.</span>
+      </div>
+      <button type="button" class="primary" id="downloadIcsBtn">.ics 파일 내려받기</button>
+    </div>
+  </div>
+
+  <!-- JSON 복원 정책 모달 -->
+  <div id="restoreModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">JSON 백업 복원</h2>
+        <button type="button" class="ghost" id="closeRestoreModal">닫기</button>
+      </div>
+      <div class="field">
+        <label>중복 쿠폰 번호 처리 정책</label>
+        <select id="restoreDupPolicy">
+          <option value="skip">중복 번호는 건너뛰기 (기존 데이터 보호)</option>
+          <option value="newer">수정 시각이 더 최신인 쪽으로 덮어쓰기</option>
+          <option value="overwrite">백업 파일 데이터로 무조건 덮어쓰기</option>
+        </select>
+      </div>
+      <p class="helper-text">백업 파일에는 등록된 기프티콘 이미지와 차감 이력도 함께 포함됩니다.</p>
+      <button type="button" class="primary" id="pickRestoreFileBtn">백업(.json) 파일 선택</button>
+    </div>
+  </div>
+
+  <!-- 저장소 상태 및 수동/자동 복구 모달 -->
+  <div id="storageModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">폰 내부 저장소 상태</h2>
+        <button type="button" class="ghost" id="closeStorageModal">닫기</button>
+      </div>
+      <div id="storageDetailBox" class="info-box"></div>
+      <div id="storageConflictActions" class="field" style="display:none;">
+        <label>저장소 간 데이터 차이가 감지되었어요. 기준을 선택해 주세요.</label>
+        <div class="row-2">
+          <button type="button" class="ghost" id="useIdbBtn">IndexedDB 기준 동기화</button>
+          <button type="button" class="ghost" id="useLsBtn">localStorage 기준 동기화</button>
+        </div>
+      </div>
+      <div class="info-box">
+        <strong>개인정보 및 오프라인 안내</strong>
+        <span>· 모든 이미지와 쿠폰 번호는 외부 서버로 전송되지 않고 폰 내부(IndexedDB + localStorage)에만 저장됩니다.</span>
+        <span>· 글자 인식(OCR)은 브라우저 내 WASM(PaddleOCR 우선, Tesseract.js 보조)으로 실행됩니다. 단, 최초 1회 OCR 실행 시 엔진과 한국어 언어 데이터를 내려받기 위해 인터넷 연결이 필요하며, 이후에도 OCR 모델 캐시 상태에 따라 인터넷이 필요할 수 있습니다. 앱 화면은 최초 온라인 접속 후 오프라인에서도 열 수 있습니다.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SCHEMA_VERSION = 2;
+      const DB_NAME = 'gifticon_local_db_v2';
+      const STORE_COUPONS = 'coupons';
+      const STORE_META = 'meta';
+      const LS_KEY = 'gifticon_local_backup_v2';
+      const LEGACY_LS_KEY = 'gifticon_local_backup_v1';
+
+      const BRAND_ALIASES = {
+        'compose': '컴포즈커피',
+        'megamgc': '메가MGC커피',
+        'starbucks': '스타벅스',
+        'twosome': '투썸플레이스',
+        'ediya': '이디야',
+        'mega': '메가커피',
+        'paik': '빽다방',
+        'hollys': '할리스',
+        'paulbassett': '폴바셋',
+        'gongcha': '공차',
+        'baskin': '배스킨라빈스',
+        'dunkin': '던킨',
+        'parisbaguette': '파리바게뜨',
+        'touslesjours': '뚜레쥬르',
+        'oliveyoung': '올리브영',
+        'mcdonald': '맥도날드',
+        'burgerking': '버거킹',
+        'subway': '서브웨이',
+        'dominos': '도미노피자'
+      };
+
+      const KNOWN_BRANDS = [
+        '스타벅스', '투썸플레이스', '이디야', '메가MGC커피', '메가MGC커피', '메가MGC커피', '메가커피', '컴포즈커피', '빽다방', '할리스', '폴바셋', '엔제리너스', '공차',
+        '배스킨라빈스', '던킨', '파리바게뜨', '뚜레쥬르', '설빙',
+        'CU', 'GS25', '세븐일레븐', '이마트24', '미니스톱',
+        '배달의민족', '요기요', '쿠팡이츠', '네이버페이', '카카오페이',
+        '올리브영', '다이소', '이마트', '롯데마트', '홈플러스', '신세계', '현대백화점', '롯데백화점',
+        'CGV', '롯데시네마', '메가박스',
+        '맥도날드', '버거킹', '롯데리아', '맘스터치', 'KFC', '서브웨이', 'BHC', 'BBQ', '교촌치킨', '굽네치킨', '도미노피자', '피자헛',
+        'S-OIL', 'GS칼텍스', 'SK에너지', '현대오일뱅크'
+      ];
+
+      let coupons = [];
+      let currentFilter = 'active';
+      let currentSort = 'expiry-asc';
+      let editingId = null;
+      let currentCouponType = 'exchange';
+      let currentImageData = '';
+      let originalOcrData = '';
+      let lastBarcodeCode = '';
+      let lastOcrCode = '';
+      let currentDeductId = null;
+      let currentDetailId = null;
+      let currentIcsCouponId = null;
+      let tesseractPromise = null;
+      let lastStorageReport = { idbState: null, lsState: null, conflict: false, message: '' };
+
+      // DOM
+      const storageBadge = document.getElementById('storageBadge');
+      const searchInput = document.getElementById('searchInput');
+      const sortSelect = document.getElementById('sortSelect');
+      const couponListEl = document.getElementById('couponList');
+      const summaryCountEl = document.getElementById('summaryCount');
+      const toastEl = document.getElementById('toast');
+
+      const editModal = document.getElementById('editModal');
+      const editModalTitle = document.getElementById('editModalTitle');
+      const couponImageInput = document.getElementById('couponImageInput');
+      const quickPhotoInput = document.getElementById('quickPhotoInput');
+      const imagePreview = document.getElementById('imagePreview');
+      const ocrStatus = document.getElementById('ocrStatus');
+      const compareBox = document.getElementById('compareBox');
+      const compareMsg = document.getElementById('compareMsg');
+      const typeExchangeBtn = document.getElementById('typeExchangeBtn');
+      const typeAmountBtn = document.getElementById('typeAmountBtn');
+      const amountFields = document.getElementById('amountFields');
+      const fCode = document.getElementById('fCode');
+      const fBrand = document.getElementById('fBrand');
+      const fExpiry = document.getElementById('fExpiry');
+      const fTitle = document.getElementById('fTitle');
+      const fInitialBalance = document.getElementById('fInitialBalance');
+      const fBalance = document.getElementById('fBalance');
+
+      const detailModal = document.getElementById('detailModal');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailImage = document.getElementById('detailImage');
+      const detailBarcodeCanvas = document.getElementById('detailBarcodeCanvas');
+      const detailCodeText = document.getElementById('detailCodeText');
+      const detailMetaBox = document.getElementById('detailMetaBox');
+      const detailHistoryWrap = document.getElementById('detailHistoryWrap');
+      const detailHistoryList = document.getElementById('detailHistoryList');
+      const detailToggleUsedBtn = document.getElementById('detailToggleUsedBtn');
+
+      const deductModal = document.getElementById('deductModal');
+      const deductInfo = document.getElementById('deductInfo');
+      const deductAmountInput = document.getElementById('deductAmountInput');
+      const deductNoteInput = document.getElementById('deductNoteInput');
+      const deductHistoryList = document.getElementById('deductHistoryList');
+
+      const icsModal = document.getElementById('icsModal');
+      const icsTargetLabel = document.getElementById('icsTargetLabel');
+      const icsDayChips = document.getElementById('icsDayChips');
+      const icsCustomDay = document.getElementById('icsCustomDay');
+      const icsAlarmTime = document.getElementById('icsAlarmTime');
+
+      const restoreModal = document.getElementById('restoreModal');
+      const restoreDupPolicy = document.getElementById('restoreDupPolicy');
+      const restoreFileInput = document.getElementById('restoreFileInput');
+
+      const storageModal = document.getElementById('storageModal');
+      const storageDetailBox = document.getElementById('storageDetailBox');
+      const storageConflictActions = document.getElementById('storageConflictActions');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function normalizeCode(code) {
+        return String(code || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+      }
+
+      function formatCodeDisplay(code) {
+        const clean = normalizeCode(code);
+        if (/^\d{12}$/.test(clean)) return clean.replace(/(\d{4})(\d{4})(\d{4})/, '$1-$2-$3');
+        if (/^\d{16}$/.test(clean)) return clean.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/, '$1-$2-$3-$4');
+        return String(code || '').trim();
+      }
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDateTime(ts) {
+        if (!ts) return '-';
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function diffDays(dateStr) {
+        if (!dateStr) return null;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        if (!y || !m || !d) return null;
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / 86400000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function computeDigest(list) {
+        return list.map((c) => `${c.id}:${c.updatedAt || 0}:${c.used ? 1 : 0}:${c.balance ?? ''}`).sort().join('|');
+      }
+
+      // IndexedDB (버전 + 저장 시각 메타 포함)
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB 미지원'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_COUPONS)) db.createObjectStore(STORE_COUPONS, { keyPath: 'id' });
+            if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: 'key' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function readIdbSnapshot() {
+        try {
+          const db = await openDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction([STORE_COUPONS, STORE_META], 'readonly');
+            const cReq = tx.objectStore(STORE_COUPONS).getAll();
+            const mReq = tx.objectStore(STORE_META).get('snapshot');
+            tx.oncomplete = () => {
+              const list = Array.isArray(cReq.result) ? cReq.result : [];
+              const meta = mReq.result || { version: SCHEMA_VERSION, savedAt: 0 };
+              const valid = list.every((x) => x && typeof x.id === 'string' && typeof x.code === 'string');
+              resolve({ ok: valid, corrupted: !valid, list: valid ? list : [], version: meta.version || SCHEMA_VERSION, savedAt: meta.savedAt || 0 });
+            };
+            tx.onerror = () => resolve({ ok: false, corrupted: true, list: [], version: SCHEMA_VERSION, savedAt: 0 });
+          });
+        } catch {
+          return { ok: false, corrupted: false, list: [], version: SCHEMA_VERSION, savedAt: 0 };
+        }
+      }
+
+      async function writeIdbSnapshot(list, savedAt) {
+        try {
+          const db = await openDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_COUPONS, STORE_META], 'readwrite');
+            const cStore = tx.objectStore(STORE_COUPONS);
+            const mStore = tx.objectStore(STORE_META);
+            cStore.clear();
+            for (const item of list) cStore.put(item);
+            mStore.put({ key: 'snapshot', version: SCHEMA_VERSION, savedAt, count: list.length });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      // localStorage (버전 + 저장 시각 메타 포함, 용량 초과 시 메타데이터 백업)
+      function readLsSnapshot() {
+        try {
+          const raw = localStorage.getItem(LS_KEY) || localStorage.getItem(LEGACY_LS_KEY);
+          if (!raw) return { ok: true, empty: true, corrupted: false, list: [], version: SCHEMA_VERSION, savedAt: 0 };
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return { ok: true, empty: parsed.length === 0, corrupted: false, list: parsed, version: 1, savedAt: 0 };
+          }
+          if (parsed && Array.isArray(parsed.coupons)) {
+            const valid = parsed.coupons.every((x) => x && typeof x.id === 'string' && typeof x.code === 'string');
+            if (!valid) return { ok: false, empty: false, corrupted: true, list: [], version: parsed.version || SCHEMA_VERSION, savedAt: parsed.savedAt || 0 };
+            return { ok: true, empty: parsed.coupons.length === 0, corrupted: false, list: parsed.coupons, version: parsed.version || SCHEMA_VERSION, savedAt: parsed.savedAt || 0 };
+          }
+          return { ok: false, empty: false, corrupted: true, list: [], version: SCHEMA_VERSION, savedAt: 0 };
+        } catch {
+          return { ok: false, empty: false, corrupted: true, list: [], version: SCHEMA_VERSION, savedAt: 0 };
+        }
+      }
+
+      function writeLsSnapshot(list, savedAt) {
+        const payload = { version: SCHEMA_VERSION, savedAt, count: list.length, coupons: list };
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(payload));
+          return 'full';
+        } catch {
+          try {
+            const slim = list.map(({ imageData, ...rest }) => rest);
+            localStorage.setItem(LS_KEY, JSON.stringify({ version: SCHEMA_VERSION, savedAt, count: slim.length, metaOnly: true, coupons: slim }));
+            return 'meta';
+          } catch {
+            return 'fail';
+          }
+        }
+      }
+
+      // 저장소 검증 및 안전 자동 복구
+      async function loadAndRecoverStorage() {
+        const idb = await readIdbSnapshot();
+        const ls = readLsSnapshot();
+        lastStorageReport = { idbState: idb, lsState: ls, conflict: false, message: '' };
+
+        const idbHas = idb.ok && idb.list.length > 0;
+        const lsHas = ls.ok && ls.list.length > 0;
+
+        if (idbHas && (!lsHas || ls.corrupted)) {
+          coupons = idb.list;
+          const now = Date.now();
+          writeLsSnapshot(coupons, now);
+          const msg = ls.corrupted
+            ? 'localStorage 사본이 손상되어 IndexedDB 정상 데이터로 자동 복구했어요.'
+            : 'localStorage가 비어 있어 IndexedDB 사본으로 자동 복구했어요.';
+          lastStorageReport.message = msg;
+          storageBadge.textContent = 'IndexedDB → 자동 복구됨';
+          showToast(msg);
+          return;
+        }
+
+        if (lsHas && (!idbHas || idb.corrupted)) {
+          coupons = ls.list;
+          const now = Date.now();
+          await writeIdbSnapshot(coupons, now);
+          const msg = idb.corrupted
+            ? 'IndexedDB가 손상되어 localStorage 정상 데이터로 자동 복구했어요.'
+            : 'IndexedDB가 비어 있어 localStorage 사본으로 자동 복구했어요.';
+          lastStorageReport.message = msg;
+          storageBadge.textContent = 'localStorage → 자동 복구됨';
+          showToast(msg);
+          return;
+        }
+
+        if (idbHas && lsHas) {
+          const sameDigest = computeDigest(idb.list) === computeDigest(ls.list);
+          if (sameDigest) {
+            coupons = idb.list;
+            storageBadge.textContent = '이중 저장 정상';
+            lastStorageReport.message = 'IndexedDB와 localStorage가 동일하게 동기화되어 있어요.';
+            return;
+          }
+          // 데이터가 다르면 무조건 덮어쓰지 않고 최신 정상 데이터 우선 표시 + 충돌 플래그
+          if (idb.savedAt >= ls.savedAt) {
+            coupons = idb.list;
+          } else {
+            coupons = ls.list;
+          }
+          lastStorageReport.conflict = true;
+          lastStorageReport.message = '두 저장소의 데이터 상태가 다릅니다. 배지를 눌러 기준 저장소를 확인해 주세요.';
+          storageBadge.textContent = '저장소 차이 확인';
+          showToast('두 저장소 데이터가 달라 최신본을 열었어요. 상단 배지에서 확인 가능해요.');
+          return;
+        }
+
+        coupons = [];
+        storageBadge.textContent = '이중 저장 대기';
+        lastStorageReport.message = '등록된 기프티콘이 아직 없어요.';
+      }
+
+      async function persistAll() {
+        const now = Date.now();
+        const idbOk = await writeIdbSnapshot(coupons, now);
+        const lsMode = writeLsSnapshot(coupons, now);
+        lastStorageReport.idbState = { ok: idbOk, list: coupons, version: SCHEMA_VERSION, savedAt: now };
+        lastStorageReport.lsState = { ok: lsMode !== 'fail', list: coupons, version: SCHEMA_VERSION, savedAt: now };
+        lastStorageReport.conflict = false;
+        if (idbOk && lsMode !== 'fail') {
+          storageBadge.textContent = '이중 저장 정상';
+        } else if (idbOk || lsMode !== 'fail') {
+          storageBadge.textContent = '단일 저장소 활성';
+        } else {
+          storageBadge.textContent = '저장 공간 부족';
+        }
+      }
+
+      // 이미지 압축 및 리사이즈
+      function readFileAsCompressedDataUrl(file, maxSide = 2400, quality = 0.96) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSide || height > maxSide) {
+                const ratio = Math.min(maxSide / width, maxSide / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // 클라이언트 사이드 OCR
+      function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (tesseractPromise) return tesseractPromise;
+        tesseractPromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          script.onload = () => resolve(window.Tesseract);
+          script.onerror = () => reject(new Error('OCR 엔진을 불러오지 못했습니다.'));
+          document.head.appendChild(script);
+        });
+        return tesseractPromise;
+      }
+
+      function isValidCalendarDate(y, mo, d) {
+        if (y < 2020 || y > 2040 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(y, mo - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+      }
+
+      function cleanProductTitle(rawTitle, brand) {
+        let t = String(rawTitle || '');
+        if (brand) {
+          const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          t = t.replace(new RegExp(`\\[?${escaped}\\]?`, 'gi'), ' ');
+        }
+        // 브랜드 대괄호, 날짜, 유효기간 안내, 바코드 숫자 제거
+        t = t
+          .replace(/\[[^\]]{1,20}\]/g, ' ')
+          .replace(/(20\d{2})\s*[.\-/년넌\s]+\s*\d{1,2}\s*[.\-/월원\s]+\s*\d{1,2}\s*일?(까지)?/g, ' ')
+          .replace(/유효기간|사용기한|만료일|교환처/g, ' ')
+          .replace(/\b\d{4}[\s\-]?\d{4}[\s\-]?\d{4}([\s\-]?\d{4})?\b/g, ' ')
+          // 앞뒤 의미 없는 OCR 영문/기호 노이즈(예: BEA, |, [, ]) 제거 (Hot/Ice/TAKE-OUT/T/L 등 괄호 옵션은 보존)
+          .replace(/^[\s|·•>\-_.,:;~!@#$%^&*\]\)]+/, '')
+          .replace(/^(?:(?:BEA|Ere|BE|EA|AEA))\s+(?=[가-힣])/i, '')
+          .replace(/\(\s+/g, '(')
+          .replace(/\s+\)/g, ')')
+          .replace(/\s+/g, ' ')
+          .trim();
+        // 아메리카노(Hot) -> 아메리카노 (Hot)
+        t = t.replace(/([가-힣])\(/g, '$1 (');
+        return t;
+      }
+
+      function parseCouponText(rawText, options = {}) {
+        let text = String(rawText || '').normalize('NFKC').replace(/\r/g, '\n').replace(/(?<=\d)[ \t]+(?=\d(?:[ \t]*\d)*[ \t]*[년월일])/g, '');
+        for(const b of KNOWN_BRANDS){if(/^[가-힣]{3,}$/.test(b)) text=text.replace(new RegExp([...b].join('[ \\t]*'),'g'),b);}
+        const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+        const compact = lines.join(' ');
+        const noSpace = compact.replace(/\s+/g, '').toLowerCase();
+
+        // 1) 만료일 먼저 판별 (날짜 숫자가 쿠폰 번호로 오인되지 않도록 먼저 추출)
+        let expiry = '';
+        const dateCandidates = [];
+        const fullDateRegex = /(20\d{2})\s*[.\-/년넌\s]+\s*(\d{1,2})\s*[.\-/월원\s]+\s*(\d{1,2})\s*일?/g;
+        for (const line of lines) {
+          if (/발급일|구매일|결제일/.test(line) && !/까지|유효기간|만료일/.test(line)) continue;
+          const hasContext = /까지|유효기간|유효일자|사용기한|만료일|기한|교환기간/.test(line);
+          let m;
+          fullDateRegex.lastIndex = 0;
+          while ((m = fullDateRegex.exec(line)) !== null) {
+            const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+            if (isValidCalendarDate(y, mo, d)) {
+              const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+              dateCandidates.push({ iso, score: hasContext ? 2 : 1 });
+            }
+          }
+        }
+        if (dateCandidates.length > 0) {
+          dateCandidates.sort((a,b)=>b.score-a.score);
+          const best = [...new Set(dateCandidates.filter(d=>d.score===dateCandidates[0].score).map(d=>d.iso))];
+          expiry = best.length===1 ? best[0] : '';
+        }
+
+        // 2) 브랜드 판별 (확실한 근거가 있을 때만 채움)
+        let brand = '';
+        const bracketMatch = compact.match(/\[([가-힣A-Za-z0-9&\s·\-]{2,20})\]/);
+        if (bracketMatch) {
+          const cand = bracketMatch[1].trim();
+          if (!/^(hot|ice|take-out|takeout|b)$/i.test(cand)) {
+            // 알려진 브랜드와 유사하면 표준명 사용, 아니면 대괄호 안 브랜드명 사용
+            const candNoSpace = cand.replace(/\s+/g, '').toLowerCase();
+            const matchedKnown = /^메가.{0,6}커피$/.test(candNoSpace) ? '메가MGC커피' : KNOWN_BRANDS.find((b) => candNoSpace.includes(b.replace(/\s+/g, '').toLowerCase()));
+            brand = matchedKnown || (/^[가-힣A-Za-z][가-힣A-Za-z0-9& ·-]+$/.test(cand) ? cand : '');
+          }
+        }
+        if (!brand) {
+          for (const b of KNOWN_BRANDS) {
+            if (noSpace.includes(b.replace(/\s+/g, '').toLowerCase())) {
+              brand = b;
+              break;
+            }
+          }
+        }
+        if (!brand && !options.skipLogoAlias) {
+          for (const [eng, kor] of Object.entries(BRAND_ALIASES)) {
+            if (noSpace.includes(eng)) {
+              brand = kor;
+              break;
+            }
+          }
+        }
+
+        // 3) 상품명 추출 및 정제
+        let title = '';
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/\[([가-힣A-Za-z0-9&\s·\-]{2,20})\]/.test(line)) {
+            const collected = [line];
+            for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+              const next = lines[j];
+              if (/20\d{2}|유효기간|만료|교환처|^\d[\d\s\-]{7,}$/.test(next)) break;
+              if (next.length <= 32) collected.push(next);
+            }
+            title = cleanProductTitle(collected.join(' '), brand);
+            break;
+          }
+        }
+        if (!title && brand) {
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].replace(/\s+/g, '').toLowerCase().includes(brand.replace(/\s+/g, '').toLowerCase())) {
+              const collected = [lines[i]];
+              for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+                const next = lines[j];
+                if (/20\d{2}|유효기간|만료|교환처|^\d[\d\s\-]{7,}$/.test(next)) break;
+                if (next.length <= 32) collected.push(next);
+              }
+              title = cleanProductTitle(collected.join(' '), brand);
+              if (title) break;
+            }
+          }
+        }
+        if (!title) {
+          const menuLineIdx = lines.findIndex((l) => /아메리카노|라떼|카페|커피|세트|버거|치킨|피자|케이크|상품권|금액권|교환권|모바일/i.test(l));
+          if (menuLineIdx >= 0) {
+            const collected = [lines[menuLineIdx]];
+            if (lines[menuLineIdx + 1] && /^(?:\(?\s*(?:Hot|Ice|Iced|TAKE[- ]?OUT|Tall|Grande|Venti)\b)/i.test(lines[menuLineIdx + 1]) && !/20\d{2}|^\d[\d\s\-]{7,}$/.test(lines[menuLineIdx + 1]) && lines[menuLineIdx + 1].length <= 25) {
+              collected.push(lines[menuLineIdx + 1]);
+            }
+            title = cleanProductTitle(collected.join(' '), brand);
+          }
+        }
+        if (title && title.length < 2) title = '';
+
+        // 4) 쿠폰 번호 추출 (날짜/전화번호/금액 줄 제외, 12~20자리 바코드 숫자 엄격 판별)
+        let code = '';
+        const candidates = [];
+        for (const line of lines) {
+          if (/20\d{2}\s*[.\-/년넌]|까지|유효기간|만료|원\b/.test(line)) continue;
+          const fixedLine = line.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+          const matches = fixedLine.match(/(?:\d[\s\-]*){12,20}/g) || [];
+          for (const m of matches) {
+            const digits = m.replace(/\D/g, '');
+            if (digits.length >= 12 && digits.length <= 20 && !digits.startsWith('010') && !/^20\d{6}$/.test(digits)) {
+              candidates.push(digits);
+            }
+          }
+        }
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => {
+            const pa = (a.length === 12 || a.length === 16) ? 1 : 0;
+            const pb = (b.length === 12 || b.length === 16) ? 1 : 0;
+            if (pa !== pb) return pb - pa;
+            return b.length - a.length;
+          });
+          code = formatCodeDisplay(candidates[0]);
+        }
+
+        // 5) 금액 및 쿠폰 유형(상품 교환권 vs 금액권)
+        let amount = '';
+        const amtMatch = text.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원/);
+        if (amtMatch) amount = amtMatch[1].replace(/,/g, '');
+
+        const isAmountType = /금액권|상품권|잔액|충전권|포인트권|원권/i.test(compact.replace(/\s+/g,''));
+        if(isAmountType && amount && !title) title='상품권 '+Number(amount).toLocaleString('ko-KR')+'원';
+        const couponType = isAmountType ? 'amount' : 'exchange';
+
+        return { brand, title, code, expiry, amount, couponType };
+      }
+
+      async function detectBarcodeFromDataUrl(dataUrl) {
+        if (!('BarcodeDetector' in window)) return { code: '', boxRatio: null };
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = dataUrl;
+          });
+          const detector = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'itf', 'qr_code', 'codabar'] });
+          const results = await detector.detect(img);
+          for (const r of results) {
+            const raw = String(r.rawValue || '').trim();
+            if (/^\d{12,20}$/.test(normalizeCode(raw)) && /^[\d\s-]+$/.test(raw)) {
+              const bb = r.boundingBox;
+              const boxRatio = bb && img.height ? {
+                left: Math.max(0, bb.x / img.width),
+                right: Math.min(1, (bb.x + bb.width) / img.width),
+                top: Math.max(0, bb.y / img.height),
+                bottom: Math.min(1, (bb.y + bb.height) / img.height)
+              } : null;
+              return { code: formatCodeDisplay(raw), boxRatio };
+            }
+          }
+        } catch {}
+        return { code: '', boxRatio: null };
+      }
+
+      function cropAndScaleForOcr(dataUrl, yStartRatio = 0, yEndRatio = 1, scale = 2.5, left = 0, right = 1, binary = false) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const sx = Math.floor(img.width * left), sy = Math.floor(img.height * yStartRatio);
+            const sw = Math.max(1, Math.ceil(img.width * right) - sx), sh = Math.max(1, Math.ceil(img.height * yEndRatio) - sy);
+            const factor = Math.min(scale, 2200 / Math.max(sw, sh));
+            const canvas = document.createElement('canvas');
+            const pad = 24;
+            canvas.width = Math.ceil(sw * factor) + pad * 2;
+            canvas.height = Math.ceil(sh * factor) + pad * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, sx, sy, sw, sh, pad, pad, sw * factor, sh * factor);
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = pixels.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = .299*d[i] + .587*d[i+1] + .114*d[i+2];
+              const v = binary ? (gray < 165 ? 0 : 255) : Math.max(0, Math.min(255, (gray-128)*1.35+128));
+              d[i]=d[i+1]=d[i+2]=v;
+            }
+            ctx.putImageData(pixels,0,0); resolve(canvas);
+          };
+          img.onerror = reject; img.src = dataUrl;
+        });
+      }
+
+      // Locate actual ink rows near the barcode, not a fixed percentage crop.
+      async function locateCouponRows(dataUrl, box) {
+        if (!box) return { above: [], below: [] };
+        const img = await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=dataUrl;});
+        const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        const w=c.width,h=c.height, x0=Math.max(0,Math.floor((box.left-.12)*w)), x1=Math.min(w,Math.ceil((box.right+.12)*w));
+        const pixels=ctx.getImageData(x0,0,x1-x0,h).data, width=x1-x0;
+        function scan(start,end) {
+          const groups=[]; let first=-1,last=-1,minX=width,maxX=0;
+          const finish=()=>{if(first>=0 && last-first+1>=Math.max(2,h*.003) && last-first+1<h*.09 && maxX-minX>width*.05) groups.push({top:first,bottom:last,left:minX+x0,right:maxX+x0});first=-1;last=-1;minX=width;maxX=0;};
+          for(let y=Math.max(0,Math.floor(start*h));y<Math.min(h,Math.ceil(end*h));y++) {
+            let count=0,l=width,r=0;
+            for(let x=0;x<width;x++){const k=(y*width+x)*4;if(pixels[k]<145&&pixels[k+1]<145&&pixels[k+2]<145){count++;l=Math.min(l,x);r=Math.max(r,x);}}
+            if(count>=Math.max(2,width*.008)){if(first<0)first=y;last=y;minX=Math.min(minX,l);maxX=Math.max(maxX,r);}
+            else if(first>=0&&y-last>Math.max(2,h*.003))finish();
+          }finish();return groups;
+        }
+        const above=scan(box.top-.24,box.top-.003).filter(r=>r.bottom<h*box.top-1).slice(-4);
+        const below=scan(box.bottom+.002,box.bottom+.10).slice(0,2);
+        const crop=async(r,binary=false)=>{const pad=Math.max(3,Math.round((r.bottom-r.top+1)*.18));return cropAndScaleForOcr(dataUrl,Math.max(0,(r.top-pad)/h),Math.min(1,(r.bottom+pad+1)/h),5,Math.max(0,(r.left-pad)/w),Math.min(1,(r.right+pad+1)/w),binary);};
+        return {above,below,crop};
+      }
+      function readIsolatedDate(raw) {
+        const t=String(raw).normalize('NFKC').trim();
+        // Only accept an actual calendar date, never repair guessed digits.
+        const m=t.match(/^\s*(20\d{2})\s*(?:년|[.\/-]|\s)\s*(\d{1,2})\s*(?:월|[.\/-]|\s)\s*(\d{1,2})\s*(?:일)?\s*(?:까지)?\s*$/);
+        if(!m||!isValidCalendarDate(+m[1],+m[2],+m[3]))return '';
+        return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+      }
+      function setCouponTypeUI(type) {
+        currentCouponType = type === 'amount' ? 'amount' : 'exchange';
+        typeExchangeBtn.classList.toggle('selected', currentCouponType === 'exchange');
+        typeAmountBtn.classList.toggle('selected', currentCouponType === 'amount');
+        amountFields.style.display = currentCouponType === 'amount' ? 'grid' : 'none';
+      }
+
+      // V9: full-image local PaddleOCR, with whole-image Tesseract fallback.
+      let paddlePromise = null;
+      // Package official ONNX + YAML assets in the SDK's required ustar format.
+      async function koreanModelAsset() {
+        const base = 'https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/resolve/main/';
+        const entries = await Promise.all(['inference.onnx','inference.yml'].map(async name => {
+          const res = await fetch(base + name, {credentials:'omit'}).catch(e=>{throw new Error('한국어 모델 '+name+' 다운로드 실패: '+e.message);});
+          if (!res.ok) throw new Error('한국어 모델 다운로드 실패: '+res.status);
+          return {name, bytes:new Uint8Array(await res.arrayBuffer())};
+        }));
+        const parts = [], enc = new TextEncoder();
+        for (const {name,bytes} of entries) {
+          const h = new Uint8Array(512);
+          const put = (offset,str) => h.set(enc.encode(str),offset);
+          put(0,name); put(100,'0000644\0'); put(108,'0000000\0'); put(116,'0000000\0');
+          put(124,bytes.length.toString(8).padStart(11,'0')+'\0'); put(136,'00000000000\0');
+          h.fill(32,148,156); put(156,'0'); put(257,'ustar\0'); put(263,'00');
+          put(148,h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ');
+          parts.push(h, bytes, new Uint8Array((512-bytes.length%512)%512));
+        }
+        parts.push(new Uint8Array(1024));
+        return URL.createObjectURL(new Blob(parts,{type:'application/x-tar'}));
+      }
+      async function readPaddle(dataUrl) {
+        if (!paddlePromise) {
+          paddlePromise = (async () => {
+            const { PaddleOCR } = await import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js/+esm').catch(e=>{throw new Error('SDK 로딩 실패: '+e.message);});
+            const url = await koreanModelAsset();
+            try {
+              const ocr = await PaddleOCR.create({
+                textDetectionModelName:'PP-OCRv5_mobile_det',
+                textRecognitionModelName:'korean_PP-OCRv5_mobile_rec',
+                textRecognitionModelAsset:{url},
+                textDetectionBatchSize:1,textRecognitionBatchSize:1,
+                ortOptions:{backend:'wasm',numThreads:1}
+              });
+              if (typeof ocr.initialize === 'function') await ocr.initialize();
+              return ocr;
+            } catch(e) { URL.revokeObjectURL(url); throw new Error('Paddle 초기화: '+e.message); }
+          })().catch(e=>{paddlePromise=null;throw e;});
+        }
+        const ocr = await paddlePromise;
+        const blob = await (await fetch(dataUrl)).blob();
+        const [result] = await ocr.predict(blob,{textDetLimitSideLen:1600,textDetLimitType:'max',textRecScoreThresh:0.55});
+        return (result.items || []).filter(i=>i.text && i.score>=0.65).map(i=>i.text).join('\n');
+      }
+      function withOcrTimeout(promise, ms) {
+        let timer;
+        return Promise.race([promise, new Promise((_, reject)=>{timer=setTimeout(()=>reject(new Error('엔진 응답 시간 초과')),ms);})]).finally(()=>clearTimeout(timer));
+      }
+      let ocrBusy = false;
+      async function runOcrOnCurrentImage(forceOverwrite = false) {
+        if (ocrBusy) return;
+        ocrBusy = true;
+        const buttons = ['runOcrBtn','pickImageBtn','saveCouponBtn','closeEditModal'].map(id=>document.getElementById(id));
+        buttons.forEach(b=>b.disabled=true);
+        try { await runOcrInternal(forceOverwrite); }
+        finally { ocrBusy=false; buttons.forEach(b=>b.disabled=false); }
+      }
+      async function runOcrInternal(forceOverwrite = false) {
+        if (!currentImageData) {
+          showToast('먼저 사진을 선택해 주세요.');
+          return;
+        }
+        compareBox.classList.remove('show');
+        lastBarcodeCode = '';
+        lastOcrCode = '';
+        if (forceOverwrite) {
+          fCode.value = '';
+          fBrand.value = '';
+          fExpiry.value = '';
+          fTitle.value = '';
+        }
+        ocrStatus.textContent = '1단계: 바코드 위치와 번호를 스캔하고 있어요...';
+
+        const source = originalOcrData || currentImageData;
+        const barcodeRes = await detectBarcodeFromDataUrl(source);
+        lastBarcodeCode = barcodeRes.code || '';
+        const box = barcodeRes.boxRatio;
+
+        try {
+          const readings = [];
+          let paddleError = '';
+          ocrStatus.textContent = 'PaddleOCR 한국어 모델 준비 및 전체 이미지 분석 중...';
+          try {
+            const txt = await withOcrTimeout(readPaddle(source), 180000);
+            if(txt.trim()) readings.push({txt, parsed:parseCouponText(txt), engine:'PaddleOCR'});
+          } catch(e) { paddleError = e.message || '초기화 실패'; }
+          const first = readings[0]?.parsed;
+          if (!first || !first.brand || !first.title || !first.expiry || (!lastBarcodeCode && !first.code)) {
+            ocrStatus.textContent = 'Tesseract 보조 엔진으로 전체 이미지 분석 중...';
+            let worker;
+            try {
+              const Tesseract = await loadTesseract();
+              worker = await Tesseract.createWorker('kor+eng', 1, {workerBlobURL:true});
+              for(const psm of ['11','6']) {
+                await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
+                const d = (await worker.recognize(await cropAndScaleForOcr(source,0,1,2,0,1,false))).data;
+                if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
+              }
+              // Overlapping tiles cover the entire image, independent of coupon layout.
+              const tiles = [[0,.55,0,1],[.45,1,0,1],[0,.55,0,.55],[0,.55,.45,1],[.45,1,0,.55],[.45,1,.45,1]];
+              await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+              const tileTexts=[];
+              for(let i=0;i<tiles.length;i++) {
+                ocrStatus.textContent=`작은 글씨 확대 탐색 ${i+1}/${tiles.length}...`;
+                const [top,bottom,left,right]=tiles[i];
+                const canvas=await cropAndScaleForOcr(source,top,bottom,4,left,right,false);
+                const d=(await worker.recognize(canvas)).data;
+                if(d.text.trim()) {tileTexts.push(d.text);readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 확대',confidence:d.confidence});}
+              }
+              // Re-read detected text lines in the original coordinate system.
+              const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=source;});
+              const full=await cropAndScaleForOcr(source,0,1,2,0,1,false);
+              const result=(await worker.recognize(full,{}, {blocks:true})).data;
+              const lines=(result.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
+              const factor=(full.width-48)/img.width;
+              const candidates=lines.filter(l=>l.bbox && l.bbox.y1-l.bbox.y0<55 && l.confidence<90 && /[가-힣0-9]/.test(l.text||'')).slice(0,10);
+              await worker.setParameters({tessedit_pageseg_mode:'7'});
+              for(const l of candidates){const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
+                const c=await cropAndScaleForOcr(source,clamp((b.y0-32)/(factor*img.height)),clamp((b.y1-16)/(factor*img.height)),5,clamp((b.x0-32)/(factor*img.width)),clamp((b.x1-16)/(factor*img.width)),false);
+                const d=(await worker.recognize(c)).data;
+                if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 행 확대',confidence:d.confidence});
+              }
+
+            } catch(e) { if(!readings.length) throw e; }
+            finally { if(worker) await worker.terminate(); }
+          }
+          const pick = key => {
+            const primary=readings.find(r=>r.engine==='PaddleOCR')?.parsed[key];
+            const values=readings.filter(r=>!r.engine.includes('확대') || (r.confidence||0)>=75).map(r=>r.parsed[key]).filter(Boolean);
+            const unique=[...new Set(values)];
+            if(key==='couponType') return readings.some(r=>r.parsed.couponType==='amount' && r.parsed.amount && (!r.engine.includes('확대') || r.confidence>=75))?'amount':'exchange';
+            if(key==='title') { const clean=unique.filter(v=>/[가-힣]/.test(v)&&!/[<>{}|�]/.test(v)); if(primary&&clean.includes(primary))return primary; if(clean.length===1)return clean[0]; return ''; }
+            return unique.length===1?unique[0]:'';
+          };
+          const textRes={brand:pick('brand'),title:pick('title'),expiry:pick('expiry'),amount:pick('amount'),couponType:pick('couponType')};
+          const codes=[...new Set(readings.filter(r=>!r.engine.includes('확대')).map(r=>normalizeCode(r.parsed.code)).filter(Boolean))];
+          lastOcrCode=codes.length===1?formatCodeDisplay(codes[0]):'';
+          if(codes.length>1 && !lastBarcodeCode) lastOcrCode='';
+          const debugSnippet=readings.map(r=>r.txt).join(' / ').slice(0,220);
+            // 쿠폰 번호 검증: 둘 다 있으면 비교, 다르면 임의 선택 금지!
+            let codeStatus = '확인 필요';
+            if (lastBarcodeCode && lastOcrCode) {
+              if (normalizeCode(lastBarcodeCode) === normalizeCode(lastOcrCode)) {
+                if (forceOverwrite || !fCode.value.trim()) fCode.value = lastBarcodeCode;
+                codeStatus = '일치 확인';
+              } else {
+                fCode.value = '';
+                compareMsg.textContent = `바코드(${lastBarcodeCode})와 인쇄 숫자(${lastOcrCode})가 다릅니다. 아래에서 맞는 번호를 선택해 주세요.`;
+                compareBox.classList.add('show');
+                codeStatus = '불일치(선택 필요)';
+              }
+            } else if (lastBarcodeCode) {
+              if (forceOverwrite || !fCode.value.trim()) fCode.value = lastBarcodeCode;
+              codeStatus = '바코드 확인';
+            } else if (lastOcrCode) {
+              if (forceOverwrite || !fCode.value.trim()) fCode.value = lastOcrCode;
+              codeStatus = '숫자 확인';
+            } else {
+              fCode.value = '';
+            }
+
+            // 나머지 항목 반영 (확실하지 않은 항목은 비워둠)
+            if (textRes.brand && (forceOverwrite || !fBrand.value.trim())) fBrand.value = textRes.brand;
+            if (textRes.title && (forceOverwrite || !fTitle.value.trim())) fTitle.value = textRes.title;
+            if (textRes.expiry && (forceOverwrite || !fExpiry.value.trim())) fExpiry.value = textRes.expiry;
+
+            if (textRes.couponType === 'amount') {
+              setCouponTypeUI('amount');
+              if (textRes.amount && (forceOverwrite || !fInitialBalance.value.trim())) {
+                fInitialBalance.value = textRes.amount;
+                if (!editingId && (forceOverwrite || !fBalance.value.trim())) fBalance.value = textRes.amount;
+              }
+            } else if (!editingId) {
+              setCouponTypeUI('exchange');
+            }
+
+            const summary = [
+              `번호(${codeStatus})`,
+              `브랜드(${fBrand.value ? '인식 후보' : '확인 필요'})`,
+              `상품명(${fTitle.value ? '인식 후보' : '확인 필요'})`,
+              `만료일(${fExpiry.value ? '인식 후보' : '확인 필요'})`
+            ].join(' · ');
+            ocrStatus.textContent = `검증 결과 (${readings.map(r=>r.engine).filter((v,i,a)=>a.indexOf(v)===i).join(" + ") || "미인식"}${paddleError ? " / PaddleOCR 연결 실패: "+paddleError : ""}): ${summary}${!fBrand.value && debugSnippet ? ` [읽힌 글자: ${debugSnippet}]` : ''}`;
+        } catch (err) {
+          if (lastBarcodeCode && (forceOverwrite || !fCode.value.trim())) {
+            fCode.value = lastBarcodeCode;
+          }
+          const reason = err && err.message ? err.message : '로컬 파일 보안 제한 또는 오프라인';
+          ocrStatus.textContent = lastBarcodeCode
+            ? `바코드 번호는 읽었지만 글자 인식(OCR)을 실행할 수 없어요 (${reason}). 나머지 항목을 직접 입력해 주세요.`
+            : `글자 인식을 실행할 수 없어요 (${reason}). 직접 입력해 주세요.`;
+        }
+      }
+
+      // 간단한 시각적 바코드 생성 (Code-128 패턴 근사/숫자 기반 줄무늬 캔버스)
+      function drawVisualBarcode(canvas, codeText) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        const clean = normalizeCode(codeText);
+        if (!clean) return;
+        const bars = [];
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean.charCodeAt(i);
+          for (let b = 0; b < 6; b++) {
+            bars.push(((ch >> b) & 1) === 1 ? 3 : 1);
+          }
+        }
+        const totalUnits = bars.reduce((a, b) => a + b, 0) + 12;
+        const unitW = Math.max(1.2, (w - 24) / totalUnits);
+        let x = 12;
+        ctx.fillStyle = '#111111';
+        // 시작 가드바
+        ctx.fillRect(x, 8, unitW * 2, h - 22); x += unitW * 3;
+        ctx.fillRect(x, 8, unitW, h - 22); x += unitW * 2;
+        bars.forEach((bw, idx) => {
+          if (idx % 2 === 0) ctx.fillRect(x, 8, unitW * bw, h - 22);
+          x += unitW * bw;
+        });
+        ctx.fillRect(x, 8, unitW, h - 22); x += unitW * 2;
+        ctx.fillRect(x, 8, unitW * 2, h - 22);
+      }
+
+      function getSortedFilteredCoupons() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = coupons.filter((c) => {
+          const d = diffDays(c.expiry);
+          const isExpired = !c.used && d !== null && d < 0;
+          if (currentFilter === 'active' && (c.used || isExpired)) return false;
+          if (currentFilter === 'soon' && (c.used || d === null || d < 0 || d > 7)) return false;
+          if (currentFilter === 'expired' && !isExpired) return false;
+          if (currentFilter === 'used' && !c.used) return false;
+          if (!q) return true;
+          const hay = `${c.brand || ''} ${c.title || ''} ${c.code || ''} ${normalizeCode(c.code)}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        filtered.sort((a, b) => {
+          if (currentSort === 'created-desc') return (b.createdAt || 0) - (a.createdAt || 0);
+          if (currentSort === 'brand-asc') return (a.brand || 'ㅎ').localeCompare(b.brand || 'ㅎ', 'ko');
+          // 기본: 만료 임박순 (사용 완료는 맨 뒤로)
+          if (Boolean(a.used) !== Boolean(b.used)) return a.used ? 1 : -1;
+          const da = diffDays(a.expiry);
+          const db = diffDays(b.expiry);
+          if (da === null && db === null) return (b.createdAt || 0) - (a.createdAt || 0);
+          if (da === null) return 1;
+          if (db === null) return -1;
+          if (da !== db) return da - db;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        return filtered;
+      }
+
+      function renderStatusBadge(c) {
+        if (c.used) return '<span class="badge done">사용 완료</span>';
+        const d = diffDays(c.expiry);
+        if (d === null) return '<span class="badge">만료일 미지정</span>';
+        if (d < 0) return `<span class="badge urgent">만료됨 (${Math.abs(d)}일 지남)</span>`;
+        if (d === 0) return '<span class="badge urgent">D-DAY (오늘 만료)</span>';
+        if (d <= 3) return `<span class="badge urgent">D-${d}</span>`;
+        if (d <= 7) return `<span class="badge soon">D-${d}</span>`;
+        return `<span class="badge ok">D-${d}</span>`;
+      }
+
+      function render() {
+        const list = getSortedFilteredCoupons();
+        const activeCount = coupons.filter((c) => !c.used && (diffDays(c.expiry) === null || diffDays(c.expiry) >= 0)).length;
+        summaryCountEl.textContent = `표시 ${list.length}개 · 사용 가능 ${activeCount}개`;
+
+        if (list.length === 0) {
+          couponListEl.innerHTML = `
+            <div class="empty-state">
+              <p style="margin:0 0 6px; font-weight:700; color:var(--text);">표시할 기프티콘이 없어요</p>
+              <p style="margin:0; font-size:13px;">아래 버튼으로 사진이나 번호를 등록해 보세요.</p>
+            </div>`;
+          return;
+        }
+
+        couponListEl.innerHTML = list.map((c) => {
+          const isAmount = c.couponType === 'amount';
+          const balanceText = isAmount && typeof c.balance === 'number'
+            ? `잔액 ${c.balance.toLocaleString()}원${c.initialBalance ? ` / ${c.initialBalance.toLocaleString()}원` : ''}`
+            : '';
+          const thumbHtml = c.imageData
+            ? `<img class="thumb" src="${c.imageData}" alt="쿠폰 이미지" />`
+            : `<div class="thumb">사진 없음</div>`;
+
+          return `
+            <article class="card ${c.used ? 'used' : ''}" data-id="${c.id}">
+              <div class="card-top" data-action="detail" data-id="${c.id}">
+                ${thumbHtml}
+                <div class="card-info">
+                  <div class="card-badges">
+                    ${renderStatusBadge(c)}
+                    <span class="badge">${isAmount ? '금액권' : '상품 교환권'}</span>
+                    <span class="brand-name">${escapeHtml(c.brand || '브랜드 미입력')}</span>
+                  </div>
+                  <div class="coupon-title">${escapeHtml(c.title || (isAmount ? '금액권' : '상품 교환권'))}</div>
+                  <div class="coupon-meta">
+                    <span>만료 ${c.expiry ? escapeHtml(c.expiry) : '미지정'}</span>
+                    ${balanceText ? `<span>· ${balanceText}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div class="code-box">
+                <span class="code-text">${escapeHtml(formatCodeDisplay(c.code))}</span>
+                <button type="button" class="ghost" data-action="copy" data-id="${c.id}">복사</button>
+              </div>
+
+              <div class="${isAmount && !c.used ? 'card-actions-3' : 'card-actions'}">
+                ${isAmount && !c.used ? `<button type="button" class="ghost" data-action="deduct" data-id="${c.id}">잔액 차감</button>` : ''}
+                <button type="button" class="${c.used ? 'ghost' : 'primary'}" data-action="toggle-used" data-id="${c.id}">
+                  ${c.used ? '사용 취소' : '사용 완료'}
+                </button>
+                <button type="button" class="ghost" data-action="ics-one" data-id="${c.id}">알림(.ics)</button>
+              </div>
+
+              <div class="card-actions">
+                <button type="button" class="ghost" data-action="detail" data-id="${c.id}">상세 보기</button>
+                <button type="button" class="danger" data-action="delete" data-id="${c.id}">삭제</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // 등록/수정
+      function openEditModal(coupon = null, presetImageData = '') {
+        editingId = coupon ? coupon.id : null;
+        editModalTitle.textContent = coupon ? '기프티콘 수정' : '기프티콘 등록';
+        setCouponTypeUI(coupon ? (coupon.couponType || (typeof coupon.balance === 'number' ? 'amount' : 'exchange')) : 'exchange');
+        fCode.value = coupon ? formatCodeDisplay(coupon.code) : '';
+        fBrand.value = coupon ? (coupon.brand || '') : '';
+        fExpiry.value = coupon ? (coupon.expiry || '') : '';
+        fTitle.value = coupon ? (coupon.title || '') : '';
+        fInitialBalance.value = coupon && coupon.initialBalance ? coupon.initialBalance : '';
+        fBalance.value = coupon && typeof coupon.balance === 'number' ? coupon.balance : '';
+        compareBox.classList.remove('show');
+
+        originalOcrData = '';
+        currentImageData = coupon ? (coupon.imageData || '') : presetImageData;
+        if (currentImageData) {
+          imagePreview.src = currentImageData;
+          imagePreview.style.display = 'block';
+        } else {
+          imagePreview.removeAttribute('src');
+          imagePreview.style.display = 'none';
+        }
+        ocrStatus.textContent = '사진을 올리면 브라우저 내부 OCR로만 읽고, 최종 확인 후 저장합니다. (서버 전송 없음)';
+        editModal.classList.add('open');
+      }
+
+      async function handleImageSelected(file, openModalFirst = false) {
+        if (!file) return;
+        try {
+          const dataUrl = await readFileAsCompressedDataUrl(file);
+          if (openModalFirst) {
+            openEditModal(null, dataUrl);
+          } else {
+            currentImageData = dataUrl;
+            imagePreview.src = dataUrl;
+            imagePreview.style.display = 'block';
+          }
+          originalOcrData = await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+          await runOcrOnCurrentImage(true);
+        } catch {
+          showToast('이미지를 불러오지 못했습니다.');
+        }
+      }
+
+      async function saveCoupon() {
+        const rawCode = fCode.value.trim();
+        const norm = normalizeCode(rawCode);
+        if (!norm) {
+          showToast('쿠폰 번호를 입력해 주세요.');
+          fCode.focus();
+          return;
+        }
+        const duplicate = coupons.find((c) => c.id !== editingId && normalizeCode(c.code) === norm);
+        if (duplicate) {
+          showToast(`이미 등록된 쿠폰 번호예요 (${duplicate.brand || '기프티콘'}).`);
+          return;
+        }
+
+        const isAmount = currentCouponType === 'amount';
+        const initBal = isAmount && fInitialBalance.value.trim() !== '' ? Math.max(0, Number(fInitialBalance.value)) : null;
+        const bal = isAmount
+          ? (fBalance.value.trim() !== '' ? Math.max(0, Number(fBalance.value)) : (initBal ?? 0))
+          : null;
+        const now = Date.now();
+
+        if (editingId) {
+          const idx = coupons.findIndex((c) => c.id === editingId);
+          if (idx >= 0) {
+            coupons[idx] = {
+              ...coupons[idx],
+              couponType: currentCouponType,
+              code: formatCodeDisplay(rawCode),
+              brand: fBrand.value.trim(),
+              expiry: fExpiry.value.trim(),
+              title: fTitle.value.trim(),
+              initialBalance: initBal,
+              balance: bal,
+              imageData: currentImageData,
+              updatedAt: now
+            };
+          }
+        } else {
+          coupons.push({
+            id: 'gc_' + now + '_' + Math.random().toString(36).slice(2, 7),
+            couponType: currentCouponType,
+            code: formatCodeDisplay(rawCode),
+            brand: fBrand.value.trim(),
+            expiry: fExpiry.value.trim(),
+            title: fTitle.value.trim(),
+            initialBalance: initBal,
+            balance: bal,
+            deductions: [],
+            used: false,
+            imageData: currentImageData,
+            createdAt: now,
+            updatedAt: now
+          });
+        }
+
+        await persistAll();
+        editModal.classList.remove('open');
+        couponImageInput.value = '';
+        render();
+        showToast('폰 내부에 저장했어요.');
+      }
+
+      // 상세 보기
+      function openDetailModal(c) {
+        currentDetailId = c.id;
+        detailTitle.textContent = `${c.brand || ''} ${c.title || '기프티콘'}`.trim();
+        if (c.imageData) {
+          detailImage.src = c.imageData;
+          detailImage.style.display = 'block';
+        } else {
+          detailImage.style.display = 'none';
+        }
+        drawVisualBarcode(detailBarcodeCanvas, c.code);
+        detailCodeText.textContent = formatCodeDisplay(c.code);
+
+        const typeLabel = c.couponType === 'amount' ? '금액권' : '상품 교환권';
+        const balInfo = c.couponType === 'amount' && typeof c.balance === 'number'
+          ? `<div><strong>남은 잔액:</strong> ${c.balance.toLocaleString()}원${c.initialBalance ? ` (총 ${c.initialBalance.toLocaleString()}원)` : ''}</div>`
+          : '';
+        detailMetaBox.innerHTML = `
+          <div><strong>유형:</strong> ${typeLabel}</div>
+          <div><strong>브랜드:</strong> ${escapeHtml(c.brand || '미입력')}</div>
+          <div><strong>만료일:</strong> ${escapeHtml(c.expiry || '미지정')}</div>
+          ${balInfo}
+        `;
+
+        const history = Array.isArray(c.deductions) ? c.deductions : [];
+        if (c.couponType === 'amount' && history.length > 0) {
+          detailHistoryWrap.style.display = 'flex';
+          detailHistoryList.innerHTML = history.slice().reverse().map((h) => `
+            <div class="history-item">
+              <span>-${Number(h.amount).toLocaleString()}원 ${h.note ? `(${escapeHtml(h.note)})` : ''}</span>
+              <span>잔액 ${Number(h.balanceAfter).toLocaleString()}원 · ${formatDateTime(h.at)}</span>
+            </div>
+          `).join('');
+        } else {
+          detailHistoryWrap.style.display = 'none';
+        }
+
+        detailToggleUsedBtn.textContent = c.used ? '사용 취소' : '사용 완료';
+        detailModal.classList.add('open');
+      }
+
+      // 잔액 차감
+      function openDeductModal(coupon) {
+        currentDeductId = coupon.id;
+        deductInfo.textContent = `${coupon.brand || ''} ${coupon.title || '금액권'} · 현재 잔액 ${(coupon.balance || 0).toLocaleString()}원`;
+        deductAmountInput.value = '';
+        deductNoteInput.value = '';
+        const history = Array.isArray(coupon.deductions) ? coupon.deductions : [];
+        deductHistoryList.innerHTML = history.length
+          ? history.slice().reverse().map((h) => `
+              <div class="history-item">
+                <span>-${Number(h.amount).toLocaleString()}원 ${h.note ? `(${escapeHtml(h.note)})` : ''}</span>
+                <span>잔액 ${Number(h.balanceAfter).toLocaleString()}원 · ${formatDateTime(h.at)}</span>
+              </div>
+            `).join('')
+          : '<div class="helper-text">아직 차감 이력이 없어요.</div>';
+        deductModal.classList.add('open');
+      }
+
+      async function applyDeduct() {
+        const amt = Number(deductAmountInput.value);
+        if (!amt || amt <= 0) {
+          showToast('차감할 금액을 입력해 주세요.');
+          return;
+        }
+        const c = coupons.find((x) => x.id === currentDeductId);
+        if (!c) return;
+        const curBal = typeof c.balance === 'number' ? c.balance : 0;
+        const nextBal = Math.max(0, curBal - amt);
+        c.balance = nextBal;
+        if (!Array.isArray(c.deductions)) c.deductions = [];
+        c.deductions.push({
+          amount: amt,
+          balanceAfter: nextBal,
+          note: deductNoteInput.value.trim(),
+          at: Date.now()
+        });
+        if (nextBal === 0) c.used = true;
+        c.updatedAt = Date.now();
+        await persistAll();
+        deductModal.classList.remove('open');
+        render();
+        showToast(nextBal === 0 ? '잔액이 0원이 되어 사용 완료로 옮겼어요.' : `남은 잔액: ${nextBal.toLocaleString()}원`);
+      }
+
+      // ICS 생성
+      function openIcsModal(couponId = null) {
+        currentIcsCouponId = couponId;
+        if (couponId) {
+          const c = coupons.find((x) => x.id === couponId);
+          if (!c || !c.expiry) {
+            showToast('만료일이 등록된 쿠폰만 캘린더 알림을 만들 수 있어요.');
+            return;
+          }
+          icsTargetLabel.textContent = `「${c.brand || ''} ${c.title || '기프티콘'}」(만료 ${c.expiry}) 알림을 여러 날로 골라 저장합니다.`;
+        } else {
+          const targets = coupons.filter((c) => !c.used && c.expiry);
+          if (targets.length === 0) {
+            showToast('만료일이 있는 사용 가능 기프티콘이 없어요.');
+            return;
+          }
+          icsTargetLabel.textContent = `사용 가능한 기프티콘 ${targets.length}개의 만료 알림을 여러 날로 골라 저장합니다.`;
+        }
+        icsModal.classList.add('open');
+      }
+
+      function formatIcsDateTime(dateObj, hh, mm) {
+        return `${dateObj.getFullYear()}${String(dateObj.getMonth() + 1).padStart(2, '0')}${String(dateObj.getDate()).padStart(2, '0')}T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+      }
+
+      function escapeIcsText(str) {
+        return String(str || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      }
+
+      function generateAndDownloadIcs() {
+        const selectedDays = Array.from(icsDayChips.querySelectorAll('.chip-check.selected'))
+          .map((el) => Number(el.dataset.day))
+          .filter((n) => !Number.isNaN(n))
+          .sort((a, b) => b - a);
+
+        if (selectedDays.length === 0) {
+          showToast('알림 받을 날을 1개 이상 선택해 주세요.');
+          return;
+        }
+        const targets = currentIcsCouponId
+          ? coupons.filter((c) => c.id === currentIcsCouponId && c.expiry)
+          : coupons.filter((c) => !c.used && c.expiry);
+
+        if (targets.length === 0) {
+          showToast('내보낼 만료일 데이터가 없어요.');
+          return;
+        }
+
+        const [hh, mm] = (icsAlarmTime.value || '09:00').split(':').map(Number);
+        const nowStamp = formatIcsDateTime(new Date(), new Date().getHours(), new Date().getMinutes()) + 'Z';
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GifticonLocalApp//KR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+
+        for (const c of targets) {
+          const [y, m, d] = c.expiry.split('-').map(Number);
+          for (const beforeDays of selectedDays) {
+            const alarmDate = new Date(y, m - 1, d - beforeDays);
+            const startStr = formatIcsDateTime(alarmDate, hh, mm);
+            const endDate = new Date(alarmDate.getTime() + 30 * 60000);
+            const endStr = formatIcsDateTime(endDate, endDate.getHours(), endDate.getMinutes());
+            const dayLabel = beforeDays === 0 ? '오늘 만료' : `${beforeDays}일 전`;
+            const summary = `[기프티콘 ${dayLabel}] ${c.brand || ''} ${c.title || '기프티콘'}`.trim();
+            const desc = `만료일: ${c.expiry}\\n쿠폰번호: ${formatCodeDisplay(c.code)}${c.couponType === 'amount' && typeof c.balance === 'number' ? `\\n남은잔액: ${c.balance.toLocaleString()}원` : ''}`;
+
+            lines.push(
+              'BEGIN:VEVENT',
+              `UID:${c.id}-d${beforeDays}@gifticon.local`,
+              `DTSTAMP:${nowStamp}`,
+              `DTSTART:${startStr}`,
+              `DTEND:${endStr}`,
+              `SUMMARY:${escapeIcsText(summary)}`,
+              `DESCRIPTION:${desc}`,
+              'BEGIN:VALARM',
+              'TRIGGER:-PT0M',
+              'ACTION:DISPLAY',
+              `DESCRIPTION:${escapeIcsText(summary)}`,
+              'END:VALARM',
+              'END:VEVENT'
+            );
+          }
+        }
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gifticon-reminders-${todayStr()}.ics`;
+        a.click();
+        URL.revokeObjectURL(url);
+        icsModal.classList.remove('open');
+        showToast(`.ics 파일에 알림 ${targets.length * selectedDays.length}건을 저장했어요.`);
+      }
+
+      // JSON 백업 및 복원
+      function exportJsonBackup() {
+        const payload = { app: 'gifticon-local', version: SCHEMA_VERSION, exportedAt: new Date().toISOString(), coupons };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gifticon-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('이미지 포함 JSON 백업 파일을 내려받았어요.');
+      }
+
+      async function importJsonBackup(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.coupons) ? parsed.coupons : null);
+          if (!incoming) {
+            showToast('올바른 기프티콘 백업 파일이 아니에요.');
+            return;
+          }
+          const policy = restoreDupPolicy.value;
+          let added = 0;
+          let updated = 0;
+          let skipped = 0;
+
+          for (const item of incoming) {
+            const norm = normalizeCode(item.code);
+            if (!norm) continue;
+            const existIdx = coupons.findIndex((c) => normalizeCode(c.code) === norm);
+            const normalizedItem = {
+              id: item.id || ('gc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+              couponType: item.couponType || (typeof item.balance === 'number' ? 'amount' : 'exchange'),
+              code: formatCodeDisplay(item.code),
+              brand: item.brand || '',
+              expiry: item.expiry || '',
+              title: item.title || '',
+              initialBalance: typeof item.initialBalance === 'number' ? item.initialBalance : null,
+              balance: typeof item.balance === 'number' ? item.balance : null,
+              deductions: Array.isArray(item.deductions) ? item.deductions : [],
+              used: Boolean(item.used),
+              imageData: item.imageData || '',
+              createdAt: item.createdAt || Date.now(),
+              updatedAt: item.updatedAt || Date.now()
+            };
+
+            if (existIdx === -1) {
+              coupons.push(normalizedItem);
+              added++;
+            } else if (policy === 'skip') {
+              skipped++;
+            } else if (policy === 'overwrite') {
+              coupons[existIdx] = { ...normalizedItem, id: coupons[existIdx].id };
+              updated++;
+            } else if (policy === 'newer') {
+              if ((normalizedItem.updatedAt || 0) > (coupons[existIdx].updatedAt || 0)) {
+                coupons[existIdx] = { ...normalizedItem, id: coupons[existIdx].id };
+                updated++;
+              } else {
+                skipped++;
+              }
+            }
+          }
+
+          await persistAll();
+          restoreModal.classList.remove('open');
+          render();
+          showToast(`복원 완료: 추가 ${added}개, 갱신 ${updated}개, 건너뜀 ${skipped}개`);
+        } catch {
+          showToast('JSON 파일을 읽지 못했어요.');
+        }
+      }
+
+      // 저장소 상태 모달
+      async function openStorageModal() {
+        const idb = await readIdbSnapshot();
+        const ls = readLsSnapshot();
+        const idbCount = idb.ok ? idb.list.length : '오류/없음';
+        const lsCount = ls.ok ? ls.list.length : '손상/없음';
+        storageDetailBox.innerHTML = `
+          <div><strong>IndexedDB (주 저장소):</strong> ${idbCount}건 · v${idb.version} · 저장 ${formatDateTime(idb.savedAt)}</div>
+          <div><strong>localStorage (보조 사본):</strong> ${lsCount}건 · v${ls.version} · 저장 ${formatDateTime(ls.savedAt)}</div>
+          <div><strong>상태 안내:</strong> ${escapeHtml(lastStorageReport.message || '정상 동기화 상태')}</div>
+        `;
+        storageConflictActions.style.display = lastStorageReport.conflict ? 'flex' : 'none';
+        storageModal.classList.add('open');
+      }
+
+      // 이벤트 바인딩
+      searchInput.addEventListener('input', render);
+      sortSelect.addEventListener('change', () => { currentSort = sortSelect.value; render(); });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      typeExchangeBtn.addEventListener('click', () => setCouponTypeUI('exchange'));
+      typeAmountBtn.addEventListener('click', () => setCouponTypeUI('amount'));
+
+      document.getElementById('useBarcodeCodeBtn').addEventListener('click', () => {
+        if (lastBarcodeCode) { fCode.value = lastBarcodeCode; showToast('바코드 번호를 적용했어요.'); }
+      });
+      document.getElementById('useOcrCodeBtn').addEventListener('click', () => {
+        if (lastOcrCode) { fCode.value = lastOcrCode; showToast('글자 인식 번호를 적용했어요.'); }
+      });
+
+      document.getElementById('quickManualBtn').addEventListener('click', () => openEditModal(null, ''));
+      document.getElementById('quickPhotoBtn').addEventListener('click', () => quickPhotoInput.click());
+      quickPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        quickPhotoInput.value = '';
+        handleImageSelected(file, true);
+      });
+
+      document.getElementById('pickImageBtn').addEventListener('click', () => couponImageInput.click());
+      couponImageInput.addEventListener('change', (e) => handleImageSelected(e.target.files[0], false));
+      document.getElementById('runOcrBtn').addEventListener('click', () => runOcrOnCurrentImage(true));
+      document.getElementById('closeEditModal').addEventListener('click', () => editModal.classList.remove('open'));
+      document.getElementById('saveCouponBtn').addEventListener('click', saveCoupon);
+
+      document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
+      document.getElementById('detailCopyBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(detailCodeText.textContent); showToast('쿠폰 번호를 복사했어요.'); } catch {}
+      });
+      document.getElementById('detailEditBtn').addEventListener('click', () => {
+        const c = coupons.find((x) => x.id === currentDetailId);
+        detailModal.classList.remove('open');
+        if (c) openEditModal(c);
+      });
+      document.getElementById('detailToggleUsedBtn').addEventListener('click', async () => {
+        const c = coupons.find((x) => x.id === currentDetailId);
+        if (!c) return;
+        c.used = !c.used;
+        c.updatedAt = Date.now();
+        await persistAll();
+        detailModal.classList.remove('open');
+        render();
+        showToast(c.used ? '사용 완료로 표시했어요.' : '사용 가능으로 되돌렸어요.');
+      });
+
+      document.getElementById('closeDeductModal').addEventListener('click', () => deductModal.classList.remove('open'));
+      document.getElementById('confirmDeductBtn').addEventListener('click', applyDeduct);
+      document.querySelectorAll('.quick-deduct').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          deductAmountInput.value = Number(deductAmountInput.value || 0) + Number(btn.dataset.amt);
+        });
+      });
+
+      document.getElementById('openIcsBtn').addEventListener('click', () => openIcsModal(null));
+      document.getElementById('closeIcsModal').addEventListener('click', () => icsModal.classList.remove('open'));
+      icsDayChips.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip-check');
+        if (chip) chip.classList.toggle('selected');
+      });
+      document.getElementById('addCustomDayBtn').addEventListener('click', () => {
+        const val = icsCustomDay.value.trim();
+        if (val === '') return;
+        const n = Math.max(0, Math.min(365, Number(val)));
+        const existing = icsDayChips.querySelector(`[data-day="${n}"]`);
+        if (existing) existing.classList.add('selected');
+        else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-check selected';
+          btn.dataset.day = String(n);
+          btn.textContent = n === 0 ? '당일' : `${n}일 전`;
+          icsDayChips.appendChild(btn);
+        }
+        icsCustomDay.value = '';
+      });
+      document.getElementById('downloadIcsBtn').addEventListener('click', generateAndDownloadIcs);
+
+      document.getElementById('backupJsonBtn').addEventListener('click', exportJsonBackup);
+      document.getElementById('openRestoreBtn').addEventListener('click', () => restoreModal.classList.add('open'));
+      document.getElementById('closeRestoreModal').addEventListener('click', () => restoreModal.classList.remove('open'));
+      document.getElementById('pickRestoreFileBtn').addEventListener('click', () => restoreFileInput.click());
+      restoreFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        restoreFileInput.value = '';
+        importJsonBackup(file);
+      });
+
+      storageBadge.addEventListener('click', openStorageModal);
+      document.getElementById('closeStorageModal').addEventListener('click', () => storageModal.classList.remove('open'));
+      document.getElementById('useIdbBtn').addEventListener('click', async () => {
+        const idb = await readIdbSnapshot();
+        if (idb.ok) { coupons = idb.list; await persistAll(); render(); storageModal.classList.remove('open'); showToast('IndexedDB 기준으로 동기화했어요.'); }
+      });
+      document.getElementById('useLsBtn').addEventListener('click', async () => {
+        const ls = readLsSnapshot();
+        if (ls.ok) { coupons = ls.list; await persistAll(); render(); storageModal.classList.remove('open'); showToast('localStorage 기준으로 동기화했어요.'); }
+      });
+
+      couponListEl.addEventListener('click', async (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        const c = coupons.find((x) => x.id === id);
+        if (!c) return;
+
+        if (action === 'copy') {
+          try { await navigator.clipboard.writeText(formatCodeDisplay(c.code)); showToast('쿠폰 번호를 복사했어요.'); } catch {}
+        } else if (action === 'toggle-used') {
+          c.used = !c.used;
+          c.updatedAt = Date.now();
+          await persistAll();
+          render();
+          showToast(c.used ? '사용 완료로 표시했어요.' : '사용 가능으로 되돌렸어요.');
+        } else if (action === 'deduct') {
+          openDeductModal(c);
+        } else if (action === 'ics-one') {
+          openIcsModal(c.id);
+        } else if (action === 'detail') {
+          openDetailModal(c);
+        } else if (action === 'delete') {
+          if (confirm(`「${c.brand || ''} ${c.title || '기프티콘'}」을(를) 삭제할까요?`)) {
+            coupons = coupons.filter((x) => x.id !== id);
+            await persistAll();
+            render();
+            showToast('삭제했어요.');
+          }
+        }
+      });
+
+      [editModal, detailModal, deductModal, icsModal, restoreModal, storageModal].forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      });
+
+      loadAndRecoverStorage().then(render);
+    })();
+  </script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+ navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA cache:',e));
+}
+</script></body>
+</html>
