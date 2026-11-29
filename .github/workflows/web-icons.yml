@@ -15,9 +15,13 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
-          rsvg-convert -w 192 -h 192 icon-cat.svg -o icon-192.png
-          rsvg-convert -w 512 -h 512 icon-cat.svg -o icon-512.png
+          rsvg-convert -w 192 -h 192 icon-cat.svg -o cat-192.png
+          rsvg-convert -w 512 -h 512 icon-cat.svg -o cat-512.png
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add icon-192.png icon-512.png
+          git add cat-192.png cat-512.png
           git diff --cached --quiet || (git commit -m 'Sync web PNG icons with Android artwork' && git push)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cat-icons
+          path: cat-*.png
