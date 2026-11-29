@@ -1539,10 +1539,10 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         }
         return paddlePromise;
       }
-      async function readPaddle(dataUrl) {
+      let paddleQueue15=Promise.resolve(); function readPaddle(dataUrl,token){const job=paddleQueue15.then(()=>{if(token!==generation15)throw Error('cancelled');return readPaddleActual15(dataUrl,token);});paddleQueue15=job.catch(()=>{});return job;} async function readPaddleActual15(dataUrl,token) {
         const ocr = await preparePaddle();
         const blob = await (await fetch(dataUrl)).blob();
-        const [result] = await ocr.predict(blob,{textDetLimitSideLen:1600,textDetLimitType:'max',textRecScoreThresh:0.55});
+        if(token!==generation15)throw Error('cancelled'); const [result] = await ocr.predict(blob,{textDetLimitSideLen:1600,textDetLimitType:'max',textRecScoreThresh:0.55});
         return (result.items || []).filter(i=>i.text && i.score>=0.65).map(i=>i.text).join('\n');
       }
       function withOcrTimeout(promise, ms) {
@@ -1554,16 +1554,11 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         if(!tessWorkerPromise) tessWorkerPromise = loadTesseract().then(T=>T.createWorker('kor+eng',1,{workerBlobURL:true,logger:m=>{const p=document.getElementById('ocrProgress'); if(m.status==='recognizing text') return; if(Number.isFinite(m.progress)){p.hidden=false;p.value=Math.round(m.progress*100);}}})).catch(e=>{tessWorkerPromise=null;throw e;});
         return tessWorkerPromise;
       }
-      let ocrBusy = false, generation15=0; let bulk15=false; const selected15=new Set(); function cancelOcr15(){generation15++; if(tessWorkerPromise&&ocrBusy){const p=tessWorkerPromise;tessWorkerPromise=null;p.then(w=>w.terminate()).catch(()=>{});} editModal.classList.remove('open');}
-      async function runOcrOnCurrentImage(forceOverwrite = false) {
-        if (ocrBusy) return;
-        ocrBusy = true;
-        const buttons = ['runOcrBtn','pickImageBtn','saveCouponBtn'].map(id=>document.getElementById(id));
-        buttons.forEach(b=>b.disabled=true);
-        try { await runOcrInternal(forceOverwrite,generation15); } catch(e){if(e.message!=='cancelled')showToast('OCR 분석 실패');}
-        finally { ocrBusy=false; buttons.forEach(b=>b.disabled=false); }
-      }
-      async function runOcrInternal(forceOverwrite = false, token= generation15) { const check=()=>{if(token!==generation15)throw Error('cancelled');};
+      let ocrBusy=false,generation15=0,activeCancel15=null; let bulk15=false; const selected15=new Set();
+const ocrButtons15=()=>['runOcrBtn','pickImageBtn','saveCouponBtn'].map(id=>document.getElementById(id));
+function cancelOcr15(){generation15++;if(activeCancel15){activeCancel15();activeCancel15=null;}if(tessWorkerPromise&&ocrBusy){const p=tessWorkerPromise;tessWorkerPromise=null;p.then(w=>w.terminate()).catch(()=>{});}ocrBusy=false;ocrButtons15().forEach(b=>b.disabled=false);editModal.classList.remove('open');}
+async function runOcrOnCurrentImage(forceOverwrite=false){if(ocrBusy)return;const token=++generation15;ocrBusy=true;ocrButtons15().forEach(b=>b.disabled=true);const cancelled=new Promise(resolve=>{activeCancel15=resolve;});try{await Promise.race([runOcrInternal(forceOverwrite,token),cancelled]);}catch(e){if(token===generation15&&e.message!=='cancelled')showToast('OCR 분석 실패');}finally{if(token===generation15){activeCancel15=null;ocrBusy=false;ocrButtons15().forEach(b=>b.disabled=false);}}}
+async function runOcrInternal(forceOverwrite = false, token= generation15) { const check=()=>{if(token!==generation15)throw Error('cancelled');};
         if (!currentImageData) {
           showToast('먼저 사진을 선택해 주세요.');
           return;
@@ -1589,7 +1584,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
           let paddleError = '';
           ocrStatus.textContent = 'PaddleOCR 한국어 모델 준비 및 전체 이미지 분석 중...';
           try {
-            const txt = await withOcrTimeout(readPaddle(source), 180000);
+            const txt = await withOcrTimeout(readPaddle(source,token), 180000);
             check(); if(txt.trim()) readings.push({txt, parsed:parseCouponText(txt), engine:'PaddleOCR'});
           } catch(e) { check(); paddleError = e.message || '초기화 실패'; }
           const first = readings[0]?.parsed;
@@ -1867,8 +1862,10 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
 
       async function handleImageSelected(file, openModalFirst = false) {
         if (!file) return;
+        const imageToken=++generation15;
         try {
           const dataUrl = await readFileAsCompressedDataUrl(file);
+          if(imageToken!==generation15)return;
           if (openModalFirst) {
             openEditModal(null, dataUrl);
           } else {
@@ -1876,7 +1873,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
             imagePreview.src = dataUrl;
             imagePreview.style.display = 'block';
           }
-          originalOcrData = await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+          const original=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});if(imageToken!==generation15)return;originalOcrData=original;
           await runOcrOnCurrentImage(true);
         } catch {
           showToast('이미지를 불러오지 못했습니다.');
