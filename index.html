@@ -1539,7 +1539,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         }
         return paddlePromise;
       }
-      let paddleQueue15=Promise.resolve(); function readPaddle(dataUrl,token){const job=paddleQueue15.then(()=>{if(token!==generation15)throw Error('cancelled');return readPaddleActual15(dataUrl,token);});paddleQueue15=job.catch(()=>{});return job;} async function readPaddleActual15(dataUrl,token) {
+      let paddleRunning15=false; async function readPaddle(dataUrl,token){if(paddleRunning15)throw Error('이전 Paddle 작업 정리 중 · 보조 엔진 사용');paddleRunning15=true;try{return await readPaddleActual15(dataUrl,token);}finally{paddleRunning15=false;}} async function readPaddleActual15(dataUrl,token) {
         const ocr = await preparePaddle();
         const blob = await (await fetch(dataUrl)).blob();
         if(token!==generation15)throw Error('cancelled'); const [result] = await ocr.predict(blob,{textDetLimitSideLen:1600,textDetLimitType:'max',textRecScoreThresh:0.55});
@@ -1551,7 +1551,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
       }
       let tessWorkerPromise = null;
       function prepareTess() {
-        if(!tessWorkerPromise) tessWorkerPromise = loadTesseract().then(T=>T.createWorker('kor+eng',1,{workerBlobURL:true,logger:m=>{const p=document.getElementById('ocrProgress'); if(m.status==='recognizing text') return; if(Number.isFinite(m.progress)){p.hidden=false;p.value=Math.round(m.progress*100);}}})).catch(e=>{tessWorkerPromise=null;throw e;});
+        if(!tessWorkerPromise) {const pending = loadTesseract().then(T=>T.createWorker('kor+eng',1,{workerBlobURL:true,logger:m=>{const p=document.getElementById('ocrProgress'); if(m.status==='recognizing text') return; if(Number.isFinite(m.progress)){p.hidden=false;p.value=Math.round(m.progress*100);}}})).catch(e=>{if(tessWorkerPromise===pending)tessWorkerPromise=null;throw e;});tessWorkerPromise=pending;}
         return tessWorkerPromise;
       }
       let ocrBusy=false,generation15=0,activeCancel15=null; let bulk15=false; const selected15=new Set();
@@ -1594,8 +1594,8 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
             try {
               worker = await prepareTess(); check();
               for(const psm of ['11','6']) {
-                await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
-                const d = (await worker.recognize(await cropAndScaleForOcr(source,0,1,2,0,1,false))).data;
+                check(); await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});check();
+                const canvas=await cropAndScaleForOcr(source,0,1,2,0,1,false);check();check();const d=(await worker.recognize(canvas)).data;
                 check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
               }
               // Overlapping tiles cover the entire image, independent of coupon layout.
@@ -1606,20 +1606,20 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
                 ocrStatus.textContent=`작은 글씨 확대 탐색 ${i+1}/${tiles.length}...`;
                 const [top,bottom,left,right]=tiles[i];
                 const canvas=await cropAndScaleForOcr(source,top,bottom,4,left,right,false);
-                const d=(await worker.recognize(canvas)).data;
+                check();const d=(await worker.recognize(canvas)).data;
                 check(); if(d.text.trim()) {tileTexts.push(d.text);readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 확대',confidence:d.confidence});}
               }
               // Re-read detected text lines in the original coordinate system.
               const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=source;});
               const full=await cropAndScaleForOcr(source,0,1,2,0,1,false);
-              const result=(await worker.recognize(full,{}, {blocks:true})).data;
+              check();const result=(await worker.recognize(full,{}, {blocks:true})).data;check();
               const lines=(result.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
               const factor=(full.width-48)/img.width;
               const candidates=lines.filter(l=>l.bbox && l.bbox.y1-l.bbox.y0<55 && l.confidence<90 && /[가-힣0-9]/.test(l.text||'')).slice(0,10);
               await worker.setParameters({tessedit_pageseg_mode:'7'});
               for(const l of candidates){check();const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
                 const c=await cropAndScaleForOcr(source,clamp((b.y0-32)/(factor*img.height)),clamp((b.y1-16)/(factor*img.height)),5,clamp((b.x0-32)/(factor*img.width)),clamp((b.x1-16)/(factor*img.width)),false);
-                const d=(await worker.recognize(c)).data;
+                check();const d=(await worker.recognize(c)).data;
                 check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 행 확대',confidence:d.confidence});
               }
 
