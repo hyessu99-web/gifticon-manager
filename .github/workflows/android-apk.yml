@@ -5,11 +5,36 @@ on:
     paths:
       - 'android/**'
       - 'index.html'
+      - 'tests/**'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'icon-*.png'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
 jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser regression tests
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/gifticon-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-failure
+          path: test-failure.png
   build:
+    needs: browser-tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
