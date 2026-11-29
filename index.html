@@ -602,7 +602,7 @@
    
 :root{--primary:#8968c7;--bg:#faf5fc;--text:#392c40}
 body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!important} .card{border-color:#eadcf2!important;border-radius:20px!important} button.primary,.tab-btn.active{background:#8968c7!important;color:white!important} .brand-title{color:#65418a} .brand-title:before{content:'🐱🎁 ';} .coupon-list.grid14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}.grid14 .mini14{min-width:0;padding:6px;overflow:hidden}.mini14 img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff4e8;border-radius:12px}.mini14 .placeholder14{aspect-ratio:1;display:grid;place-items:center;background:#f5e9ff;font-size:28px}.mini14 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compact14 .mini14{display:flex;align-items:center;gap:10px;padding:8px}.compact14 .mini14 img,.compact14 .placeholder14{width:64px;flex:none}.mini14.used{opacity:.65}.mini14 .badge{font-size:10px;white-space:normal}.grid14 .empty-state{grid-column:1/-1} #settings14{border:1px solid #e6d6ee;border-radius:20px;width:min(92vw,480px);max-height:85vh;overflow:auto;padding:18px;background:#fff9ff;color:#392c40} #settings14::backdrop{background:#0006} #settings14 label{display:block;margin:12px 0} #settings14 select{width:100%;padding:10px} #settings14 details{margin:12px 0} #counts14{display:flex;gap:6px;padding:8px} #counts14 span{flex:1;text-align:center;background:#f0e6ff;border-radius:12px;padding:8px;font-size:12px} #views14{display:flex;gap:4px} #views14 button{padding:6px;min-width:32px} #views14 button.active{background:#8968c7;color:white} .toolbar{display:none} .toolbar.open14{display:flex}
-</style>
+header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-top{justify-content:space-between}#summaryCount,#openIcsBtn,#icsModal,[data-action="ics-one"]{display:none!important}#data15{display:grid;gap:8px}#counts14{display:none!important}</style>
 </head>
 <body>
   <div class="app">
@@ -639,7 +639,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       </select>
     </div>
 
-    <div style="display:flex;gap:8px;padding:8px 16px;flex-wrap:wrap"><button type="button" id="installAppBtn">앱 설치</button><button type="button" id="shareAppBtn">앱 링크 공유</button><button type="button" id="cameraAppBtn">카메라 촬영</button><small id="ocrReady" role="status" style="width:100%">OCR 준비 대기 · 최초 1회 인터넷 필요</small><progress id="ocrProgress" max="100" hidden style="width:100%"></progress></div><main id="couponList" class="coupon-list"></main>
+    <div style="display:flex;gap:8px;padding:8px 16px;flex-wrap:wrap"><button type="button" id="installAppBtn">앱 설치</button><button type="button" id="shareAppBtn">앱 링크 공유</button><button type="button" id="cameraAppBtn">카메라 촬영</button><button id="bulk15" aria-label="일괄 삭제" style="margin-left:auto">🗑</button><div id="bulkBar15" hidden style="width:100%"><button id="all15">전체 선택</button><button id="delete15">선택 삭제</button><button id="cancel15">취소</button></div><small id="ocrReady" role="status" style="width:100%">OCR 준비 대기 · 최초 1회 인터넷 필요</small><progress id="ocrProgress" max="100" hidden style="width:100%"></progress></div><main id="couponList" class="coupon-list"></main>
 
     <div class="fab-bar">
       <button type="button" class="ghost" id="quickPhotoBtn">갤러리 사진 등록</button>
@@ -738,7 +738,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       </div>
       <div class="card-actions">
         <button type="button" class="ghost" id="detailEditBtn">수정</button>
-        <button type="button" class="primary" id="detailToggleUsedBtn">사용 완료</button>
+        <button type="button" class="primary" id="detailToggleUsedBtn">사용 완료</button><button id="detailDelete15" class="danger">삭제</button>
       </div>
     </div>
   </div>
@@ -822,14 +822,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         <h2 class="modal-title">JSON 백업 복원</h2>
         <button type="button" class="ghost" id="closeRestoreModal">닫기</button>
       </div>
-      <div class="field">
-        <label>중복 쿠폰 번호 처리 정책</label>
-        <select id="restoreDupPolicy">
-          <option value="skip">중복 번호는 건너뛰기 (기존 데이터 보호)</option>
-          <option value="newer">수정 시각이 더 최신인 쪽으로 덮어쓰기</option>
-          <option value="overwrite">백업 파일 데이터로 무조건 덮어쓰기</option>
-        </select>
-      </div>
+      <p>중복 번호는 기존 사용 상태와 잔액을 보호하며 최신 정보를 반영합니다.</p>
       <p class="helper-text">백업 파일에는 등록된 기프티콘 이미지와 차감 이력도 함께 포함됩니다.</p>
       <button type="button" class="primary" id="pickRestoreFileBtn">백업(.json) 파일 선택</button>
     </div>
@@ -969,7 +962,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       const icsAlarmTime = document.getElementById('icsAlarmTime');
 
       const restoreModal = document.getElementById('restoreModal');
-      const restoreDupPolicy = document.getElementById('restoreDupPolicy');
+      
       const restoreFileInput = document.getElementById('restoreFileInput');
 
       const storageModal = document.getElementById('storageModal');
@@ -1280,21 +1273,21 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         // 1) 만료일 먼저 판별 (날짜 숫자가 쿠폰 번호로 오인되지 않도록 먼저 추출)
         let expiry = '';
         const dateCandidates = [];
-        const fullDateRegex = /(20\d{2})\s*[.\-/년넌\s]+\s*(\d{1,2})\s*[.\-/월원\s]+\s*(\d{1,2})\s*일?/g;
+        const fullDateRegex = /(?<!\d)(20\d{2}|\d{2})\s*[.\-/년넌\s]+\s*(\d{1,2})\s*[.\-/월원\s]+\s*(\d{1,2})\s*일?/g;
         for (const line of lines) {
           if (/발급일|구매일|결제일/.test(line) && !/까지|유효기간|만료일/.test(line)) continue;
           const hasContext = /까지|유효기간|유효일자|사용기한|만료일|기한|교환기간/.test(line);
           let m;
           fullDateRegex.lastIndex = 0;
           while ((m = fullDateRegex.exec(line)) !== null) {
-            const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+            const y = Number(m[1])+(m[1].length===2?2000:0), mo = Number(m[2]), d = Number(m[3]);
             if (isValidCalendarDate(y, mo, d)) {
               const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
               dateCandidates.push({ iso, score: hasContext ? 2 : 1 });
             }
           }
         }
-        if (dateCandidates.length > 0) {
+        const range=text.match(/(?:20)?\d{2}[.\/-]\s*\d{1,2}[.\/-]\s*\d{1,2}\s*[~～–—]\s*((?:20)?\d{2})[.\/-]\s*(\d{1,2})[.\/-]\s*(\d{1,2})/); if(range){const y=Number(range[1])+(range[1].length===2?2000:0),m=Number(range[2]),d=Number(range[3]);if(isValidCalendarDate(y,m,d))expiry=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;} if (!expiry && dateCandidates.length > 0) {
           dateCandidates.sort((a,b)=>b.score-a.score);
           const best = [...new Set(dateCandidates.filter(d=>d.score===dateCandidates[0].score).map(d=>d.iso))];
           expiry = best.length===1 ? best[0] : '';
@@ -1396,7 +1389,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
 
         // 5) 금액 및 쿠폰 유형(상품 교환권 vs 금액권)
         let amount = '';
-        const amtMatch = text.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원/);
+        const koreanAmount=text.match(/(\d+)\s*천\s*원/); if(koreanAmount)amount=String(Number(koreanAmount[1])*1000); const amtMatch = text.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원/);
         if (amtMatch) amount = amtMatch[1].replace(/,/g, '');
 
         const isAmountType = /금액권|상품권|잔액|충전권|포인트권|원권/i.test(compact.replace(/\s+/g,''));
@@ -1561,16 +1554,16 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         if(!tessWorkerPromise) tessWorkerPromise = loadTesseract().then(T=>T.createWorker('kor+eng',1,{workerBlobURL:true,logger:m=>{const p=document.getElementById('ocrProgress'); if(m.status==='recognizing text') return; if(Number.isFinite(m.progress)){p.hidden=false;p.value=Math.round(m.progress*100);}}})).catch(e=>{tessWorkerPromise=null;throw e;});
         return tessWorkerPromise;
       }
-      let ocrBusy = false;
+      let ocrBusy = false, generation15=0; let bulk15=false; const selected15=new Set(); function cancelOcr15(){generation15++; if(tessWorkerPromise&&ocrBusy){const p=tessWorkerPromise;tessWorkerPromise=null;p.then(w=>w.terminate()).catch(()=>{});} editModal.classList.remove('open');}
       async function runOcrOnCurrentImage(forceOverwrite = false) {
         if (ocrBusy) return;
         ocrBusy = true;
-        const buttons = ['runOcrBtn','pickImageBtn','saveCouponBtn','closeEditModal'].map(id=>document.getElementById(id));
+        const buttons = ['runOcrBtn','pickImageBtn','saveCouponBtn'].map(id=>document.getElementById(id));
         buttons.forEach(b=>b.disabled=true);
-        try { await runOcrInternal(forceOverwrite); }
+        try { await runOcrInternal(forceOverwrite,generation15); } catch(e){if(e.message!=='cancelled')showToast('OCR 분석 실패');}
         finally { ocrBusy=false; buttons.forEach(b=>b.disabled=false); }
       }
-      async function runOcrInternal(forceOverwrite = false) {
+      async function runOcrInternal(forceOverwrite = false, token= generation15) { const check=()=>{if(token!==generation15)throw Error('cancelled');};
         if (!currentImageData) {
           showToast('먼저 사진을 선택해 주세요.');
           return;
@@ -1588,7 +1581,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
 
         const source = originalOcrData || currentImageData;
         const barcodeRes = await detectBarcodeFromDataUrl(source);
-        lastBarcodeCode = barcodeRes.code || '';
+        check(); lastBarcodeCode = barcodeRes.code || '';
         const box = barcodeRes.boxRatio;
 
         try {
@@ -1597,29 +1590,29 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
           ocrStatus.textContent = 'PaddleOCR 한국어 모델 준비 및 전체 이미지 분석 중...';
           try {
             const txt = await withOcrTimeout(readPaddle(source), 180000);
-            if(txt.trim()) readings.push({txt, parsed:parseCouponText(txt), engine:'PaddleOCR'});
-          } catch(e) { paddleError = e.message || '초기화 실패'; }
+            check(); if(txt.trim()) readings.push({txt, parsed:parseCouponText(txt), engine:'PaddleOCR'});
+          } catch(e) { check(); paddleError = e.message || '초기화 실패'; }
           const first = readings[0]?.parsed;
           if (!first || !first.brand || !first.title || !first.expiry || (!lastBarcodeCode && !first.code)) {
             ocrStatus.textContent = 'Tesseract 보조 엔진으로 전체 이미지 분석 중...';
             let worker;
             try {
-              worker = await prepareTess();
+              worker = await prepareTess(); check();
               for(const psm of ['11','6']) {
                 await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
                 const d = (await worker.recognize(await cropAndScaleForOcr(source,0,1,2,0,1,false))).data;
-                if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
+                check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
               }
               // Overlapping tiles cover the entire image, independent of coupon layout.
               const tiles = [[0,.55,0,1],[.45,1,0,1],[0,.55,0,.55],[0,.55,.45,1],[.45,1,0,.55],[.45,1,.45,1]];
               await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
               const tileTexts=[];
-              for(let i=0;i<tiles.length;i++) {
+              for(let i=0;i<tiles.length;i++) { check();
                 ocrStatus.textContent=`작은 글씨 확대 탐색 ${i+1}/${tiles.length}...`;
                 const [top,bottom,left,right]=tiles[i];
                 const canvas=await cropAndScaleForOcr(source,top,bottom,4,left,right,false);
                 const d=(await worker.recognize(canvas)).data;
-                if(d.text.trim()) {tileTexts.push(d.text);readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 확대',confidence:d.confidence});}
+                check(); if(d.text.trim()) {tileTexts.push(d.text);readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 확대',confidence:d.confidence});}
               }
               // Re-read detected text lines in the original coordinate system.
               const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=source;});
@@ -1629,15 +1622,15 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
               const factor=(full.width-48)/img.width;
               const candidates=lines.filter(l=>l.bbox && l.bbox.y1-l.bbox.y0<55 && l.confidence<90 && /[가-힣0-9]/.test(l.text||'')).slice(0,10);
               await worker.setParameters({tessedit_pageseg_mode:'7'});
-              for(const l of candidates){const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
+              for(const l of candidates){check();const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
                 const c=await cropAndScaleForOcr(source,clamp((b.y0-32)/(factor*img.height)),clamp((b.y1-16)/(factor*img.height)),5,clamp((b.x0-32)/(factor*img.width)),clamp((b.x1-16)/(factor*img.width)),false);
                 const d=(await worker.recognize(c)).data;
-                if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 행 확대',confidence:d.confidence});
+                check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 행 확대',confidence:d.confidence});
               }
 
-            } catch(e) { if(worker) { tessWorkerPromise=null; await worker.terminate().catch(()=>{}); } if(!readings.length) throw e; }
+            } catch(e) { if(token!==generation15)throw Error('cancelled'); if(worker) { tessWorkerPromise=null; await worker.terminate().catch(()=>{}); } if(!readings.length) throw e; }
           }
-          const pick = key => {
+          check(); const pick = key => {
             const primary=readings.find(r=>r.engine==='PaddleOCR')?.parsed[key];
             const values=readings.filter(r=>!r.engine.includes('확대') || (r.confidence||0)>=75).map(r=>r.parsed[key]).filter(Boolean);
             const unique=[...new Set(values)];
@@ -1694,7 +1687,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
               `만료일(${fExpiry.value ? '인식 후보' : '확인 필요'})`
             ].join(' · ');
             ocrStatus.textContent = `검증 결과 (${readings.map(r=>r.engine).filter((v,i,a)=>a.indexOf(v)===i).join(" + ") || "미인식"}${paddleError ? " / PaddleOCR 연결 실패: "+paddleError : ""}): ${summary}${!fBrand.value && debugSnippet ? ` [읽힌 글자: ${debugSnippet}]` : ''}`;
-        } catch (err) {
+        } catch (err) { if(token!==generation15)return;
           if (lastBarcodeCode && (forceOverwrite || !fCode.value.trim())) {
             fCode.value = lastBarcodeCode;
           }
@@ -1779,11 +1772,11 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       }
 
       function render() {
-        const list = getSortedFilteredCoupons();
+        const list = getSortedFilteredCoupons(); if(bulk15){couponListEl.classList.add('grid14');couponListEl.innerHTML=list.map(c=>'<button class="card mini14" data-action="select15" data-id="'+escapeHtml(c.id)+'">'+(selected15.has(c.id)?'☑':'☐')+(c.imageData?'<img src="'+escapeHtml(c.imageData)+'">':'🎁')+escapeHtml(c.brand||c.title||'기프티콘')+'</button>').join('');document.getElementById('delete15').textContent=selected15.size+'개 삭제';return;}
         couponListEl.classList.toggle('grid14',view14==='grid');couponListEl.classList.toggle('compact14',view14==='compact');
         document.querySelectorAll('#views14 button').forEach(b=>b.classList.toggle('active',b.dataset.view===view14));
         document.getElementById('counts14').innerHTML='<span>전체 '+coupons.length+'개</span><span>사용 가능 '+coupons.filter(c=>!c.used&&(diffDays(c.expiry)===null||diffDays(c.expiry)>=0)).length+'개</span><span>만료 임박 '+coupons.filter(c=>!c.used&&diffDays(c.expiry)!==null&&diffDays(c.expiry)>=0&&diffDays(c.expiry)<=prefs14.soon).length+'개</span>';
-        document.querySelector('[data-filter="soon"]').textContent='임박 ('+prefs14.soon+'일)';
+        const counts={all:coupons.length,active:coupons.filter(c=>!c.used&&(diffDays(c.expiry)===null||diffDays(c.expiry)>=0)).length,soon:coupons.filter(c=>!c.used&&diffDays(c.expiry)!==null&&diffDays(c.expiry)>=0&&diffDays(c.expiry)<=prefs14.soon).length,expired:coupons.filter(c=>!c.used&&diffDays(c.expiry)!==null&&diffDays(c.expiry)<0).length,used:coupons.filter(c=>c.used).length};const labels={all:'전체',active:'사용 가능',soon:'만료 임박',expired:'만료됨',used:'사용 완료'};document.querySelectorAll('.tab-btn').forEach(b=>b.textContent=labels[b.dataset.filter]+' '+counts[b.dataset.filter]);
         const activeCount = coupons.filter((c) => !c.used && (diffDays(c.expiry) === null || diffDays(c.expiry) >= 0)).length;
         summaryCountEl.textContent = `표시 ${list.length}개 · 사용 가능 ${activeCount}개`;
 
@@ -2134,6 +2127,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       // JSON 백업 및 복원
       function exportJsonBackup() {
         const payload = { app: 'gifticon-local', version: SCHEMA_VERSION, exportedAt: new Date().toISOString(), coupons };
+        if(window.GifticonFiles){window.GifticonFiles.save(JSON.stringify(payload),`gifticon-backup-${todayStr()}.json`);return;}
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2141,7 +2135,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         a.download = `gifticon-backup-${todayStr()}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('이미지 포함 JSON 백업 파일을 내려받았어요.');
+        showToast('백업 다운로드를 요청했어요. 다운로드 목록을 확인해 주세요.');
       }
 
       async function importJsonBackup(file) {
@@ -2154,7 +2148,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
             showToast('올바른 기프티콘 백업 파일이 아니에요.');
             return;
           }
-          const policy = restoreDupPolicy.value;
+          const policy = 'newer';
           let added = 0;
           let updated = 0;
           let skipped = 0;
@@ -2189,7 +2183,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
               updated++;
             } else if (policy === 'newer') {
               if ((normalizedItem.updatedAt || 0) > (coupons[existIdx].updatedAt || 0)) {
-                coupons[existIdx] = { ...normalizedItem, id: coupons[existIdx].id };
+                const old=coupons[existIdx]; coupons[existIdx] = { ...normalizedItem, id:old.id, used:old.used||normalizedItem.used, balance:old.balance, deductions:old.deductions, initialBalance:old.initialBalance };
                 updated++;
               } else {
                 skipped++;
@@ -2224,10 +2218,10 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       // 이벤트 바인딩
       document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));sortSelect.value=currentSort;
       document.querySelectorAll('#views14 button').forEach(b=>b.onclick=()=>{view14=b.dataset.view;prefs14.view=view14;savePrefs14();render()});
-      const settings14=document.createElement('dialog');settings14.id='settings14';settings14.innerHTML='<h2>🐱 환경 설정</h2><label>앱 실행 시 기본 화면<select id="prefFilter14"><option value="all">전체</option><option value="active">사용 가능</option><option value="soon">임박</option><option value="expired">만료됨</option><option value="used">사용 완료</option></select></label><label>기본 보기 방식<select id="prefView14"><option value="grid">갤러리형 (3열)</option><option value="compact">간략형</option><option value="detail">상세형</option></select></label><label>기본 정렬<select id="prefSort14">'+sortSelect.innerHTML+'</select></label><label>만료 임박 기준<select id="prefSoon14"><option>3</option><option>7</option><option>14</option><option>30</option></select>일</label><button id="save14" class="primary">설정 저장</button><h3>데이터 및 앱 관리</h3><button id="tools14">백업 · 복원 · 캘린더 메뉴 열기</button><details><summary>이용 안내 및 주의사항</summary><p>기프티콘함은 무료 관리 보조 도구이며 발행처와 무관합니다. OCR 결과는 원본과 비교해 주세요. 최초 모델 다운로드는 시간이 걸릴 수 있습니다. 실제 사용 여부, 잔액 및 만료일은 발행처에서 확인하세요. 캘린더 알림은 기기 설정에 따라 제한될 수 있습니다. 공식 배포 링크를 이용하고 업데이트 전 백업하세요.</p></details><details><summary>개인정보 및 데이터 관리</summary><p>쿠폰 정보와 이미지는 기기 내부에 저장됩니다. 앱 삭제, 기기 변경, 브라우저 초기화 전 JSON 백업을 권장합니다. 쿠폰 번호와 백업 파일을 타인에게 공유하지 마세요. OCR 모델 다운로드 및 외부 캘린더 이용에는 인터넷이 필요할 수 있습니다.</p></details><p>앱 버전 V14 · 개발자: 용돈벌기</p><p>소중한 선물, 잊지 말고 사용해요! 🎁</p><button id="close14">닫기</button>';document.body.append(settings14);
+      const settings14=document.createElement('dialog');settings14.id='settings14';settings14.innerHTML='<h2>🐱 환경 설정</h2><label>앱 실행 시 기본 화면<select id="prefFilter14"><option value="all">전체</option><option value="active">사용 가능</option><option value="soon">임박</option><option value="expired">만료됨</option><option value="used">사용 완료</option></select></label><label>기본 보기 방식<select id="prefView14"><option value="grid">갤러리형 (3열)</option><option value="compact">간략형</option><option value="detail">상세형</option></select></label><label>기본 정렬<select id="prefSort14">'+sortSelect.innerHTML+'</select></label><label>만료 임박 기준<select id="prefSoon14"><option>3</option><option>7</option><option>14</option><option>30</option></select>일</label><button id="save14" class="primary">설정 저장</button><h3>데이터 관리</h3><div id="data15"></div><h3>앱 정보</h3><details><summary>이용 안내 및 주의사항</summary><p>기프티콘함은 무료 관리 보조 도구이며 발행처와 무관합니다. OCR 결과는 원본과 비교해 주세요. 최초 모델 다운로드는 시간이 걸릴 수 있습니다. 실제 사용 여부, 잔액 및 만료일은 발행처에서 확인하세요. 공식 배포 링크를 이용하고 업데이트 전 백업하세요.</p></details><details><summary>개인정보 및 데이터 관리</summary><p>쿠폰 정보와 이미지는 기기 내부에 저장됩니다. 앱 삭제, 기기 변경, 브라우저 초기화 전 JSON 백업을 권장합니다. 쿠폰 번호와 백업 파일을 타인에게 공유하지 마세요. OCR 모델 다운로드에는 인터넷이 필요할 수 있습니다.</p></details><p>앱 버전 V15 · 개발자: 용돈벌기</p><p>소중한 선물, 잊지 말고 사용해요! 🎁</p><button id="close14">닫기</button>';document.body.append(settings14);
       const el14=id=>document.getElementById(id);
       el14('settingsBtn14').onclick=()=>{el14('prefFilter14').value=prefs14.filter;el14('prefView14').value=prefs14.view;el14('prefSort14').value=prefs14.sort;el14('prefSoon14').value=prefs14.soon;settings14.showModal()};
-      el14('close14').onclick=()=>settings14.close();el14('tools14').onclick=()=>{settings14.close();document.querySelector('.toolbar').classList.toggle('open14')};
+      el14('close14').onclick=()=>settings14.close();['storageBadge','backupJsonBtn','openRestoreBtn'].forEach(id=>el14('data15').append(el14(id))); el14('openRestoreBtn').addEventListener('click',()=>settings14.close()); el14('storageBadge').addEventListener('click',()=>settings14.close());
       el14('save14').onclick=()=>{prefs14={filter:el14('prefFilter14').value,view:el14('prefView14').value,sort:el14('prefSort14').value,soon:Number(el14('prefSoon14').value)};savePrefs14();currentFilter=prefs14.filter;view14=prefs14.view;currentSort=prefs14.sort;sortSelect.value=currentSort;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));settings14.close();render()};
       searchInput.addEventListener('input', render);
       sortSelect.addEventListener('change', () => { currentSort = sortSelect.value; render(); });
@@ -2262,7 +2256,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
       document.getElementById('pickImageBtn').addEventListener('click', () => couponImageInput.click());
       couponImageInput.addEventListener('change', (e) => handleImageSelected(e.target.files[0], false));
       document.getElementById('runOcrBtn').addEventListener('click', () => runOcrOnCurrentImage(true));
-      document.getElementById('closeEditModal').addEventListener('click', () => editModal.classList.remove('open'));
+      document.getElementById('closeEditModal').addEventListener('click', cancelOcr15);
       document.getElementById('saveCouponBtn').addEventListener('click', saveCoupon);
 
       document.getElementById('closeDetailModal').addEventListener('click', () => detailModal.classList.remove('open'));
@@ -2346,7 +2340,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         const c = coupons.find((x) => x.id === id);
         if (!c) return;
 
-        if (action === 'copy') {
+        if(action==='select15'){if(selected15.has(id))selected15.delete(id);else selected15.add(id);render();return;} if (action === 'copy') {
           try { await navigator.clipboard.writeText(formatCodeDisplay(c.code)); showToast('쿠폰 번호를 복사했어요.'); } catch {}
         } else if (action === 'toggle-used') {
           c.used = !c.used;
@@ -2372,16 +2366,22 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
 
       [editModal, detailModal, deductModal, icsModal, restoreModal, storageModal].forEach((modal) => {
         modal.addEventListener('click', (e) => {
-          if (e.target === modal) modal.classList.remove('open');
+          if (e.target === modal) {if(modal===editModal)cancelOcr15();else modal.classList.remove('open');}
         });
       });
 
-      loadAndRecoverStorage().then(render);
+      document.getElementById('bulk15').onclick=()=>{bulk15=!bulk15;selected15.clear();document.getElementById('bulkBar15').hidden=!bulk15;render();};
+document.getElementById('cancel15').onclick=()=>{bulk15=false;selected15.clear();document.getElementById('bulkBar15').hidden=true;render();};
+document.getElementById('all15').onclick=()=>{coupons.forEach(c=>selected15.add(c.id));render();};
+document.getElementById('delete15').onclick=async()=>{if(!selected15.size||!confirm(selected15.size+'개를 삭제할까요?'))return;coupons=coupons.filter(c=>!selected15.has(c.id));await persistAll();document.getElementById('cancel15').click();};
+document.getElementById('detailDelete15').onclick=async()=>{if(!confirm('기프티콘을 삭제할까요?'))return;coupons=coupons.filter(c=>c.id!==currentDetailId);await persistAll();detailModal.classList.remove('open');render();};
+window.back15=()=>{const dialogs=[storageModal,restoreModal,deductModal,editModal,detailModal];const m=dialogs.find(x=>x.classList.contains('open'));if(m){if(m===editModal)cancelOcr15();else m.classList.remove('open');return true;}if(settings14.open){settings14.close();return true;}if(bulk15){document.getElementById('cancel15').click();return true;}return confirm('앱을 종료할까요?')?false:true;};
+loadAndRecoverStorage().then(render);
       const ready = document.getElementById('ocrReady');
       const progress = document.getElementById('ocrProgress');
       async function warmOcr(){
         if(!navigator.onLine || ocrBusy) return;
-        ready.textContent='OCR 엔진 사전 준비 중 · 처음에는 시간이 걸릴 수 있어요';
+        ready.textContent='OCR 엔진 사전 준비 중 · 최초 약 3분까지 소요될 수 있어요';
         progress.hidden=false; progress.removeAttribute('value');
         try { await withOcrTimeout(preparePaddle(),180000); ready.textContent='OCR 준비 완료'; }
         catch(e){ try { await prepareTess(); ready.textContent='보조 OCR 준비 완료'; } catch {ready.textContent='OCR 준비 실패 · 사진 등록 시 재시도';} }
