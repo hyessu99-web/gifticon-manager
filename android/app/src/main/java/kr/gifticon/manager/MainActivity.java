@@ -15,7 +15,22 @@ public class MainActivity extends Activity {
  private static final int PICK=41, SAVE=42; private String backup;
  @Override public void onCreate(Bundle b){
  super.onCreate(b);
- web=new WebView(this); setContentView(web); if(Build.VERSION.SDK_INT>=20){web.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());return insets;});web.requestApplyInsets();}
+ web=new WebView(this);
+ android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+ root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+ getWindow().setStatusBarColor(0xfffaf5fc);
+ getWindow().setNavigationBarColor(0xfffaf5fc);
+ getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT>=26?android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
+ if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+ root.setOnApplyWindowInsetsListener((v,insets)->{
+ int l,t,r,bot;
+ if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());l=bars.left;t=bars.top;r=bars.right;bot=bars.bottom;}
+ else{l=insets.getSystemWindowInsetLeft();t=insets.getSystemWindowInsetTop();r=insets.getSystemWindowInsetRight();bot=insets.getSystemWindowInsetBottom();}
+ android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)web.getLayoutParams();
+ if(lp.leftMargin!=l||lp.topMargin!=t||lp.rightMargin!=r||lp.bottomMargin!=bot){lp.setMargins(l,t,r,bot);web.setLayoutParams(lp);}
+ return Build.VERSION.SDK_INT>=30?android.view.WindowInsets.CONSUMED:insets.consumeSystemWindowInsets();
+ });
+ setContentView(root);root.requestApplyInsets();
  WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(true);
  WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
  web.setWebViewClient(new WebViewClient(){
