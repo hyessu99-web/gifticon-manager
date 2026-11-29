@@ -2243,8 +2243,8 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
       });
 
       document.getElementById('quickManualBtn').addEventListener('click', () => openEditModal(null, ''));
-      const picker16=document.createElement('dialog');picker16.innerHTML='<h2>🐱 사진 등록 <button id="closePicker16" aria-label="닫기" style="float:right">✕</button></h2><button id="single16">사진 등록</button> <button id="multi16">여러 장 등록</button>';document.body.append(picker16);
-const multiInput16=document.createElement('input');multiInput16.type='file';multiInput16.accept=quickPhotoInput.accept;multiInput16.multiple=true;multiInput16.hidden=true;document.body.append(multiInput16);
+      const picker16=document.createElement('dialog');picker16.innerHTML='<h2>🐱 사진 등록 <button id="closePicker16" aria-label="닫기" style="float:right">✕</button></h2><button id="single16">사진 등록</button> <button id="multi16">여러 장 등록</button><p style="font-size:13px">내 파일에서 여러 장을 선택하려면 첫 사진을 길게 누른 뒤 나머지 사진을 선택해 주세요.</p>';document.body.append(picker16);
+const multiInput16=document.createElement('input');multiInput16.type='file';multiInput16.accept='image/*';multiInput16.setAttribute('multiple','');multiInput16.multiple=true;multiInput16.hidden=true;document.body.append(multiInput16);
 document.getElementById('quickPhotoBtn').onclick=()=>picker16.showModal();
 document.getElementById('closePicker16').onclick=()=>picker16.close();
 document.getElementById('single16').onclick=()=>{picker16.close();quickPhotoInput.click();};
