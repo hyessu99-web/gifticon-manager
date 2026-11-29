@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
  try{startActivityForResult(gallery,PICK);return true;}catch(android.content.ActivityNotFoundException | SecurityException ignored){}
  }
  Intent i;
- if(photo && !p.isCaptureEnabled() && Build.VERSION.SDK_INT>=33){i=new Intent(MediaStore.ACTION_PICK_IMAGES);i.setType("image/*");}
+ if(photo && p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE){i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("image/*");i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);}
+ else if(photo && !p.isCaptureEnabled() && Build.VERSION.SDK_INT>=33){i=new Intent(MediaStore.ACTION_PICK_IMAGES);i.setType("image/*");}
  else if(photo && !p.isCaptureEnabled()){i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("image/*");}
  else {i=p.createIntent();}
  if(p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE){i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);if(Build.VERSION.SDK_INT>=33 && MediaStore.ACTION_PICK_IMAGES.equals(i.getAction()))i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX,Math.min(20,MediaStore.getPickImagesMaxLimit()));}try{startActivityForResult(i,PICK); }catch(Exception e){pending.onReceiveValue(null);pending=null;Toast.makeText(MainActivity.this,"사진 선택기를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}
