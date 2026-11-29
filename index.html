@@ -2056,6 +2056,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
           icsTargetLabel.textContent = `사용 가능한 기프티콘 ${targets.length}개의 만료 알림을 여러 날로 골라 저장합니다.`;
         }
         icsModal.classList.add('open');
+        if(!document.getElementById('googleCal14')){const b=document.createElement('button');b.id='googleCal14';b.type='button';b.textContent='구글 캘린더에 등록 (개별 일정)';b.onclick=()=>{const c=coupons.find(x=>x.id===currentIcsCouponId);if(!c||!c.expiry){showToast('개별 기프티콘을 선택해 주세요.');return;}const date=c.expiry.replace(/-/g,'');const end=new Date(c.expiry+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+1);const u=new URL('https://calendar.google.com/calendar/render');u.searchParams.set('action','TEMPLATE');u.searchParams.set('text','기프티콘 만료 '+(c.brand||'')+' '+(c.title||''));u.searchParams.set('dates',date+'/'+end.toISOString().slice(0,10).replace(/-/g,''));window.open(u.href,'_blank');};icsTargetLabel.after(b);}
       }
 
       function formatIcsDateTime(dateObj, hh, mm) {
@@ -2086,6 +2087,7 @@ body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!impor
         }
 
         const [hh, mm] = (icsAlarmTime.value || '09:00').split(':').map(Number);
+        if(window.GifticonCalendar && targets.length===1 && selectedDays.length===1){const c=targets[0];const [y,m,d]=c.expiry.split('-').map(Number);const start=new Date(y,m-1,d-selectedDays[0],hh,mm);window.GifticonCalendar.calendar('[기프티콘 만료 알림] '+(c.brand||'')+' '+(c.title||''),start.getTime());return;}
         const nowStamp = formatIcsDateTime(new Date(), new Date().getHours(), new Date().getMinutes()) + 'Z';
         const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GifticonLocalApp//KR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
 
