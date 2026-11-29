@@ -599,24 +599,27 @@
       color: var(--text-muted);
       margin: 0;
     }
-  </style>
+   
+:root{--primary:#8968c7;--bg:#faf5fc;--text:#392c40}
+body{background:#faf5fc} header,.toolbar,.summary-strip{background:#fff9ff!important} .card{border-color:#eadcf2!important;border-radius:20px!important} button.primary,.tab-btn.active{background:#8968c7!important;color:white!important} .brand-title{color:#65418a} .brand-title:before{content:'🐱🎁 ';} .coupon-list.grid14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}.grid14 .mini14{min-width:0;padding:6px;overflow:hidden}.mini14 img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff4e8;border-radius:12px}.mini14 .placeholder14{aspect-ratio:1;display:grid;place-items:center;background:#f5e9ff;font-size:28px}.mini14 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compact14 .mini14{display:flex;align-items:center;gap:10px;padding:8px}.compact14 .mini14 img,.compact14 .placeholder14{width:64px;flex:none}.mini14.used{opacity:.65}.mini14 .badge{font-size:10px;white-space:normal}.grid14 .empty-state{grid-column:1/-1} #settings14{border:1px solid #e6d6ee;border-radius:20px;width:min(92vw,480px);max-height:85vh;overflow:auto;padding:18px;background:#fff9ff;color:#392c40} #settings14::backdrop{background:#0006} #settings14 label{display:block;margin:12px 0} #settings14 select{width:100%;padding:10px} #settings14 details{margin:12px 0} #counts14{display:flex;gap:6px;padding:8px} #counts14 span{flex:1;text-align:center;background:#f0e6ff;border-radius:12px;padding:8px;font-size:12px} #views14{display:flex;gap:4px} #views14 button{padding:6px;min-width:32px} #views14 button.active{background:#8968c7;color:white} .toolbar{display:none} .toolbar.open14{display:flex}
+</style>
 </head>
 <body>
   <div class="app">
     <header>
       <div class="header-top">
-        <h1 class="brand-title">기프티콘함</h1>
+        <h1 class="brand-title">기프티콘함</h1><button id="settingsBtn14" type="button" aria-label="환경 설정">⚙</button>
         <button type="button" id="storageBadge" class="sync-badge">저장소 확인 중</button>
       </div>
-      <div class="search-row">
+      <div id="counts14"></div><div class="search-row">
         <input id="searchInput" type="search" placeholder="브랜드, 상품명, 쿠폰 번호 검색" />
       </div>
       <div class="filter-tabs" role="tablist">
-        <button class="tab-btn active" data-filter="active">사용 가능</button>
+        <button class="tab-btn active" data-filter="all">전체</button><button class="tab-btn" data-filter="active">사용 가능</button>
         <button class="tab-btn" data-filter="soon">임박 (7일)</button>
         <button class="tab-btn" data-filter="expired">만료됨</button>
         <button class="tab-btn" data-filter="used">사용 완료</button>
-        <button class="tab-btn" data-filter="all">전체</button>
+        
       </div>
     </header>
 
@@ -628,10 +631,10 @@
     </div>
 
     <div class="summary-strip">
-      <span id="summaryCount">0개</span>
+      <span id="summaryCount">0개</span><div id="views14"><button data-view="grid" aria-label="갤러리형">▦</button><button data-view="compact" aria-label="간략형">☷</button><button data-view="detail" aria-label="상세형">▤</button></div>
       <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
         <option value="expiry-asc">만료 임박순</option>
-        <option value="created-desc">최신 등록순</option>
+        <option value="created-desc">최신 등록순</option><option value="created-asc">오래된 등록순</option>
         <option value="brand-asc">브랜드순</option>
       </select>
     </div>
@@ -902,8 +905,9 @@
       ];
 
       let coupons = [];
-      let currentFilter = 'active';
-      let currentSort = 'expiry-asc';
+      let prefs14={filter:'all',view:'grid',sort:'expiry-asc',soon:7};try{Object.assign(prefs14,JSON.parse(localStorage.getItem('gifticon-prefs14')||'{}'))}catch{}
+      let currentFilter=prefs14.filter, currentSort=prefs14.sort, view14=prefs14.view;
+      function savePrefs14(){try{localStorage.setItem('gifticon-prefs14',JSON.stringify(prefs14))}catch{}}
       let editingId = null;
       let currentCouponType = 'exchange';
       let currentImageData = '';
@@ -1738,7 +1742,7 @@
           const d = diffDays(c.expiry);
           const isExpired = !c.used && d !== null && d < 0;
           if (currentFilter === 'active' && (c.used || isExpired)) return false;
-          if (currentFilter === 'soon' && (c.used || d === null || d < 0 || d > 7)) return false;
+          if (currentFilter === 'soon' && (c.used || d === null || d < 0 || d > prefs14.soon)) return false;
           if (currentFilter === 'expired' && !isExpired) return false;
           if (currentFilter === 'used' && !c.used) return false;
           if (!q) return true;
@@ -1747,6 +1751,7 @@
         });
 
         filtered.sort((a, b) => {
+          if (currentSort === 'created-asc') return (a.createdAt||0)-(b.createdAt||0);
           if (currentSort === 'created-desc') return (b.createdAt || 0) - (a.createdAt || 0);
           if (currentSort === 'brand-asc') return (a.brand || 'ㅎ').localeCompare(b.brand || 'ㅎ', 'ko');
           // 기본: 만료 임박순 (사용 완료는 맨 뒤로)
@@ -1775,6 +1780,10 @@
 
       function render() {
         const list = getSortedFilteredCoupons();
+        couponListEl.classList.toggle('grid14',view14==='grid');couponListEl.classList.toggle('compact14',view14==='compact');
+        document.querySelectorAll('#views14 button').forEach(b=>b.classList.toggle('active',b.dataset.view===view14));
+        document.getElementById('counts14').innerHTML='<span>전체 '+coupons.length+'개</span><span>사용 가능 '+coupons.filter(c=>!c.used&&(diffDays(c.expiry)===null||diffDays(c.expiry)>=0)).length+'개</span><span>만료 임박 '+coupons.filter(c=>!c.used&&diffDays(c.expiry)!==null&&diffDays(c.expiry)>=0&&diffDays(c.expiry)<=prefs14.soon).length+'개</span>';
+        document.querySelector('[data-filter="soon"]').textContent='임박 ('+prefs14.soon+'일)';
         const activeCount = coupons.filter((c) => !c.used && (diffDays(c.expiry) === null || diffDays(c.expiry) >= 0)).length;
         summaryCountEl.textContent = `표시 ${list.length}개 · 사용 가능 ${activeCount}개`;
 
@@ -1787,6 +1796,7 @@
           return;
         }
 
+        if(view14!=='detail'){couponListEl.innerHTML=list.map(c=>'<button type="button" class="card mini14 '+(c.used?'used':'')+'" data-action="detail" data-id="'+escapeHtml(c.id)+'">'+(c.imageData?'<img loading="lazy" src="'+escapeHtml(c.imageData)+'" alt="쿠폰 이미지">':'<div class="placeholder14">🎁</div>')+'<div style="min-width:0">'+renderStatusBadge(c)+'<small>'+escapeHtml(c.brand||'브랜드 미입력')+'</small><small>'+escapeHtml(c.title||'기프티콘')+'</small></div></button>').join('');return;}
         couponListEl.innerHTML = list.map((c) => {
           const isAmount = c.couponType === 'amount';
           const balanceText = isAmount && typeof c.balance === 'number'
@@ -1824,7 +1834,7 @@
                 <button type="button" class="${c.used ? 'ghost' : 'primary'}" data-action="toggle-used" data-id="${c.id}">
                   ${c.used ? '사용 취소' : '사용 완료'}
                 </button>
-                <button type="button" class="ghost" data-action="ics-one" data-id="${c.id}">알림(.ics)</button>
+                <button type="button" class="ghost" data-action="ics-one" data-id="${c.id}">캘린더 등록</button>
               </div>
 
               <div class="card-actions">
@@ -2082,13 +2092,13 @@
         for (const c of targets) {
           const [y, m, d] = c.expiry.split('-').map(Number);
           for (const beforeDays of selectedDays) {
-            const alarmDate = new Date(y, m - 1, d - beforeDays);
+            const alarmDate = new Date(y, m - 1, d - beforeDays, hh, mm);
             const startStr = formatIcsDateTime(alarmDate, hh, mm);
             const endDate = new Date(alarmDate.getTime() + 30 * 60000);
             const endStr = formatIcsDateTime(endDate, endDate.getHours(), endDate.getMinutes());
             const dayLabel = beforeDays === 0 ? '오늘 만료' : `${beforeDays}일 전`;
             const summary = `[기프티콘 ${dayLabel}] ${c.brand || ''} ${c.title || '기프티콘'}`.trim();
-            const desc = `만료일: ${c.expiry}\\n쿠폰번호: ${formatCodeDisplay(c.code)}${c.couponType === 'amount' && typeof c.balance === 'number' ? `\\n남은잔액: ${c.balance.toLocaleString()}원` : ''}`;
+            const desc = `만료일: ${c.expiry}`;
 
             lines.push(
               'BEGIN:VEVENT',
@@ -2210,6 +2220,13 @@
       }
 
       // 이벤트 바인딩
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));sortSelect.value=currentSort;
+      document.querySelectorAll('#views14 button').forEach(b=>b.onclick=()=>{view14=b.dataset.view;prefs14.view=view14;savePrefs14();render()});
+      const settings14=document.createElement('dialog');settings14.id='settings14';settings14.innerHTML='<h2>🐱 환경 설정</h2><label>앱 실행 시 기본 화면<select id="prefFilter14"><option value="all">전체</option><option value="active">사용 가능</option><option value="soon">임박</option><option value="expired">만료됨</option><option value="used">사용 완료</option></select></label><label>기본 보기 방식<select id="prefView14"><option value="grid">갤러리형 (3열)</option><option value="compact">간략형</option><option value="detail">상세형</option></select></label><label>기본 정렬<select id="prefSort14">'+sortSelect.innerHTML+'</select></label><label>만료 임박 기준<select id="prefSoon14"><option>3</option><option>7</option><option>14</option><option>30</option></select>일</label><button id="save14" class="primary">설정 저장</button><h3>데이터 및 앱 관리</h3><button id="tools14">백업 · 복원 · 캘린더 메뉴 열기</button><details><summary>이용 안내 및 주의사항</summary><p>기프티콘함은 무료 관리 보조 도구이며 발행처와 무관합니다. OCR 결과는 원본과 비교해 주세요. 최초 모델 다운로드는 시간이 걸릴 수 있습니다. 실제 사용 여부, 잔액 및 만료일은 발행처에서 확인하세요. 캘린더 알림은 기기 설정에 따라 제한될 수 있습니다. 공식 배포 링크를 이용하고 업데이트 전 백업하세요.</p></details><details><summary>개인정보 및 데이터 관리</summary><p>쿠폰 정보와 이미지는 기기 내부에 저장됩니다. 앱 삭제, 기기 변경, 브라우저 초기화 전 JSON 백업을 권장합니다. 쿠폰 번호와 백업 파일을 타인에게 공유하지 마세요. OCR 모델 다운로드 및 외부 캘린더 이용에는 인터넷이 필요할 수 있습니다.</p></details><p>앱 버전 V14 · 개발자: 용돈벌기</p><p>소중한 선물, 잊지 말고 사용해요! 🎁</p><button id="close14">닫기</button>';document.body.append(settings14);
+      const el14=id=>document.getElementById(id);
+      el14('settingsBtn14').onclick=()=>{el14('prefFilter14').value=prefs14.filter;el14('prefView14').value=prefs14.view;el14('prefSort14').value=prefs14.sort;el14('prefSoon14').value=prefs14.soon;settings14.showModal()};
+      el14('close14').onclick=()=>settings14.close();el14('tools14').onclick=()=>{settings14.close();document.querySelector('.toolbar').classList.toggle('open14')};
+      el14('save14').onclick=()=>{prefs14={filter:el14('prefFilter14').value,view:el14('prefView14').value,sort:el14('prefSort14').value,soon:Number(el14('prefSoon14').value)};savePrefs14();currentFilter=prefs14.filter;view14=prefs14.view;currentSort=prefs14.sort;sortSelect.value=currentSort;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));settings14.close();render()};
       searchInput.addEventListener('input', render);
       sortSelect.addEventListener('change', () => { currentSort = sortSelect.value; render(); });
 
