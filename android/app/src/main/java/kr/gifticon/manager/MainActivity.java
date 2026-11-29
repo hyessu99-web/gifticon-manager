@@ -25,6 +25,12 @@ public class MainActivity extends Activity {
  @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
  if(pending!=null)pending.onReceiveValue(null);pending=cb;
  boolean photo=false;for(String t:p.getAcceptTypes())if(t.contains("image/"))photo=true;
+ if(photo && !p.isCaptureEnabled()){
+ Intent gallery=new Intent(Intent.ACTION_PICK,MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+ gallery.setType("image/*");
+ gallery.setPackage("com.sec.android.gallery3d");
+ try{startActivityForResult(gallery,PICK);return true;}catch(android.content.ActivityNotFoundException | SecurityException ignored){}
+ }
  Intent i;
  if(photo && !p.isCaptureEnabled() && Build.VERSION.SDK_INT>=33){i=new Intent(MediaStore.ACTION_PICK_IMAGES);i.setType("image/*");}
  else if(photo && !p.isCaptureEnabled()){i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("image/*");}
