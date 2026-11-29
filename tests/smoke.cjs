@@ -32,6 +32,33 @@ const vm = require('node:vm');
  await page.locator('#settingsBtn14').click();
  await page.locator('#openRestoreBtn').waitFor({state:'visible'});
  await page.keyboard.press('Escape');
+
+// Instrument the actual OCR controller in the page's script scope.
+// Only the expensive engine is replaced; real file input, modal and buttons remain.
+await page.route('http://127.0.0.1:8765/',async route=>{
+ const response=await route.fetch();
+ const body=(await response.text()).replace('setTimeout(warmOcr,1200);','').replace('async function runOcrInternal(forceOverwrite = false, token= generation15) {','async function realRunOcrInternal(forceOverwrite = false, token= generation15) {').replace('const ocrButtons15=', 'window.__ocrTest={jobs:[]}; async function runOcrInternal(force,token){await new Promise(resolve=>window.__ocrTest.jobs.push({token,resolve}));if(token===generation15)document.getElementById("fBrand").value="OCR-"+token;} const ocrButtons15=');
+ await route.fulfill({response,body});
+});
+await page.reload();
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0ioAAAAASUVORK5CYII=','base64');
+for(let i=0;i<5;i++){
+ await page.locator('#quickPhotoInput').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:png});
+ await page.waitForFunction(n=>window.__ocrTest.jobs.length===n,2*i+1);
+ await page.locator('#closeEditModal').click();
+ assert.equal(await page.locator('#editModal').evaluate(e=>e.classList.contains('open')),false);
+ await page.locator('#quickPhotoInput').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:png});
+ await page.waitForFunction(n=>window.__ocrTest.jobs.length===n,2*i+2);
+ await page.evaluate(i=>window.__ocrTest.jobs[2*i].resolve(),i);
+ assert.equal(await page.locator('#fBrand').inputValue(),'');
+ assert.equal(await page.locator('#runOcrBtn').isDisabled(),true);
+ const token=await page.evaluate(i=>{const j=window.__ocrTest.jobs[2*i+1];j.resolve();return j.token;},i);
+ await page.waitForFunction(t=>document.getElementById('fBrand').value==='OCR-'+t,token);
+ await page.waitForFunction(()=>!document.getElementById('runOcrBtn').disabled);
+ await page.locator('#closeEditModal').click();
+}
+console.log('PASS: five OCR cancel/restart UI cycles with simulated engine');
+
  assert.deepEqual(errors,[]);
  console.log('PASS: syntax, registration, persistence, detail, bulk deletion, settings');
  }catch(e){await page.screenshot({path:'test-failure.png',fullPage:true});throw e;}finally{await browser.close();}
