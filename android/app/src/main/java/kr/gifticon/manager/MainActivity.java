@@ -5,6 +5,7 @@ import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.MediaStore;
+import android.provider.CalendarContract;
 import android.webkit.*;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
  try{startActivityForResult(i,PICK);}catch(Exception e){pending.onReceiveValue(null);pending=null;Toast.makeText(MainActivity.this,"사진 선택기를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}
  return true;
  }});
+ web.addJavascriptInterface(new Object(){@JavascriptInterface public void calendar(String title,long start){runOnUiThread(()->{try{Intent i=new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI);i.putExtra(CalendarContract.Events.TITLE,title);i.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,start);i.putExtra(CalendarContract.EXTRA_EVENT_END_TIME,start+1800000);startActivity(i);}catch(Exception e){Toast.makeText(MainActivity.this,"캘린더 앱을 열 수 없습니다.",Toast.LENGTH_SHORT).show();}});}},"GifticonCalendar");
  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
  }
  @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PICK && pending!=null){pending.onReceiveValue(result==RESULT_OK && data!=null && data.getData()!=null?new Uri[]{data.getData()}:null);pending=null;}}
