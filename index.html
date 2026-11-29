@@ -608,7 +608,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
   <div class="app">
     <header>
       <div class="header-top">
-        <h1 class="brand-title">기프티콘함</h1><button id="settingsBtn14" type="button" aria-label="환경 설정">⚙</button>
+        <h1 class="brand-title">기프티콘함</h1><div style="display:flex;gap:6px;align-items:center;margin-left:auto"><button id="helpBtn16" type="button" aria-label="사용법" title="사용법" style="font-size:22px;color:#7956ad">ⓘ</button><button id="settingsBtn14" type="button" aria-label="환경 설정">⚙</button></div>
         <button type="button" id="storageBadge" class="sync-badge">저장소 확인 중</button>
       </div>
       <div id="counts14"></div><div class="search-row">
@@ -2386,7 +2386,24 @@ document.getElementById('cancel15').onclick=()=>{bulk15=false;selected15.clear()
 document.getElementById('all15').onclick=()=>{coupons.forEach(c=>selected15.add(c.id));render();};
 document.getElementById('delete15').onclick=async()=>{if(!selected15.size||!confirm(selected15.size+'개를 삭제할까요?'))return;coupons=coupons.filter(c=>!selected15.has(c.id));await persistAll();document.getElementById('cancel15').click();};
 document.getElementById('detailDelete15').onclick=async()=>{if(!confirm('기프티콘을 삭제할까요?'))return;coupons=coupons.filter(c=>c.id!==currentDetailId);await persistAll();detailModal.classList.remove('open');render();};
-window.back15=()=>{if(batchDialog16.open){stopBatch16();return true;}if(picker16.open){picker16.close();return true;}if(update16.open){update16.close();return true;}const dialogs=[storageModal,restoreModal,deductModal,editModal,detailModal];const m=dialogs.find(x=>x.classList.contains('open'));if(m){if(m===editModal)cancelOcr15();else m.classList.remove('open');return true;}if(settings14.open){settings14.close();return true;}if(bulk15){document.getElementById('cancel15').click();return true;}return confirm('앱을 종료할까요?')?false:true;};
+const help16=document.createElement('dialog');help16.id='help16';help16.setAttribute('aria-labelledby','helpTitle16');help16.style.cssText='border:0;border-radius:20px;padding:0;width:min(92vw,560px);max-height:85dvh;box-sizing:border-box;color:#352744;background:#fff9ff;overflow:auto';help16.innerHTML=`
+<header style="position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#fff9ff;border-bottom:1px solid #eadcf2"><h2 id="helpTitle16" style="margin:0;font-size:20px">🐱 기프티콘함 사용법</h2><button id="helpClose16" type="button" aria-label="닫기">✕</button></header>
+<div style="padding:16px;line-height:1.65;overflow-wrap:anywhere">
+<p>갤러리 속 기프티콘을 한곳에서 편리하게 관리하세요!</p>
+<h3>1. 기프티콘 등록</h3>
+<p><b>사진 한 장:</b> 갤러리 사진 등록 → 사진 등록 → 이미지 선택 → OCR 분석 → 정보 확인 및 수정 → 등록.</p>
+<p><b>여러 장:</b> 갤러리 사진 등록 → 여러 장 등록 → 최대 20장 선택 → 분석 결과 확인 및 수정 → 일괄 등록. 내 파일에서는 첫 사진을 길게 눌러 다중 선택할 수 있습니다. 중복 쿠폰은 제외됩니다.</p>
+<p><b>카메라 촬영:</b> 카메라 촬영 버튼으로 이미지를 촬영하여 등록합니다.</p><p><b>직접 등록:</b> 직접 등록 버튼에서 정보를 입력합니다.</p>
+<h3>2. 이미지 자동 인식(OCR)</h3><p>브랜드, 상품명, 쿠폰 번호, 유효기간, 교환권·금액권 구분 및 금액을 인식합니다. 최초 엔진 준비에 시간이 걸릴 수 있으며 이후 캐시된 모델을 활용할 수 있습니다. 인식 결과는 반드시 원본과 비교해 주세요.</p>
+<h3>3. 조회 및 관리</h3><p>브랜드, 상품명, 쿠폰 번호로 검색할 수 있습니다. 전체·사용 가능·만료 임박·만료됨·사용 완료 탭으로 상태를 확인하고, 갤러리형·간략형·상세형 보기와 정렬 기준을 선택할 수 있습니다.</p>
+<h3>4. 기프티콘 사용</h3><p>쿠폰을 선택해 상세 화면의 이미지와 바코드를 매장에 제시하고, 사용 후 직접 사용 완료 처리합니다. 발행처와 자동 연동되지 않습니다.</p>
+<h3>5. 금액권 잔액 관리</h3><p>금액권 상세 화면에서 사용 금액을 입력해 잔액과 사용 내역을 관리합니다. 예: 50,000원에서 15,000원 사용 시 잔액 35,000원. 실제 잔액은 발행처에서 확인해야 합니다.</p>
+<h3>6. 삭제</h3><p>개별 삭제는 상세 화면의 삭제 버튼을 이용합니다. 여러 개 삭제는 메인 화면 휴지통 → 쿠폰 선택 → 삭제 → 확인 순서로 진행합니다.</p>
+<h3>7. 데이터 백업 및 복원</h3><p>환경 설정 → 데이터 관리 → JSON 백업으로 파일을 안전하게 보관하세요. 복원은 환경 설정 → JSON 복원 → 백업 파일 선택 → 결과 확인 순서입니다. 기기 변경이나 재설치 전에는 반드시 백업하세요.</p>
+<h3>8. 앱 업데이트</h3><p>웹 및 설치형 웹 앱은 일반적으로 재설치 없이 최신 기능을 이용할 수 있습니다. 신규 버전 안내에서 지금 업데이트 또는 나중에 업데이트를 선택하거나 X로 닫을 수 있습니다. 동일 버전 오류 수정은 별도 안내 없이 반영될 수 있습니다. APK는 설치 확인이 필요합니다.</p>
+<h3>9. 이용 시 주의사항</h3><ul style="padding-left:20px"><li>데이터는 기기 내부에 저장되며 기기 간 자동 동기화되지 않습니다. 웹과 APK 저장소는 별도입니다.</li><li>브라우저 데이터 삭제, 기기 변경, 앱 삭제 등으로 데이터가 손실될 수 있습니다. 주기적으로 JSON 백업을 하세요.</li><li>백업 파일에는 쿠폰 번호 등 중요한 정보가 포함되므로 타인에게 공유하지 마세요.</li><li>OCR 결과, 유효기간, 실제 사용 가능 여부 및 잔액은 사용자가 직접 확인해야 합니다.</li></ul>
+<p style="background:#f1e8fa;border-radius:12px;padding:12px"><b>이용자 책임 안내</b><br>본 서비스는 개인용 기프티콘 관리 보조 도구입니다. 쿠폰 정보 확인, 사용 여부 및 잔액 관리, 백업과 보관은 이용자 본인의 책임입니다. 이용자의 확인 누락, 오입력, 백업 미실시 또는 부주의로 발생한 쿠폰 만료, 데이터 손실 및 금전적 손해는 이용자 본인이 책임집니다. 다만 관계 법령에 따라 개발자가 부담해야 하는 책임은 제외하지 않습니다.</p></div>`;document.body.append(help16);document.getElementById('helpBtn16').onclick=()=>help16.showModal();document.getElementById('helpClose16').onclick=()=>help16.close();
+window.back15=()=>{if(help16.open){help16.close();return true;}if(batchDialog16.open){stopBatch16();return true;}if(picker16.open){picker16.close();return true;}if(update16.open){update16.close();return true;}const dialogs=[storageModal,restoreModal,deductModal,editModal,detailModal];const m=dialogs.find(x=>x.classList.contains('open'));if(m){if(m===editModal)cancelOcr15();else m.classList.remove('open');return true;}if(settings14.open){settings14.close();return true;}if(bulk15){document.getElementById('cancel15').click();return true;}return confirm('앱을 종료할까요?')?false:true;};
 loadAndRecoverStorage().then(render);
       const ready = document.getElementById('ocrReady');
       const progress = document.getElementById('ocrProgress');
