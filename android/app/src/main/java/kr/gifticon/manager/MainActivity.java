@@ -12,10 +12,10 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
  private WebView web;
  private ValueCallback<Uri[]> pending;
- private static final int PICK=41;
+ private static final int PICK=41, SAVE=42; private String backup;
  @Override public void onCreate(Bundle b){
  super.onCreate(b);
- web=new WebView(this); setContentView(web);
+ web=new WebView(this); setContentView(web); if(Build.VERSION.SDK_INT>=20){web.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());return insets;});web.requestApplyInsets();}
  WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(true);
  WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
  web.setWebViewClient(new WebViewClient(){
@@ -39,9 +39,9 @@ public class MainActivity extends Activity {
  try{startActivityForResult(i,PICK);}catch(Exception e){pending.onReceiveValue(null);pending=null;Toast.makeText(MainActivity.this,"사진 선택기를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}
  return true;
  }});
- web.addJavascriptInterface(new Object(){@JavascriptInterface public void calendar(String title,long start){runOnUiThread(()->{try{Intent i=new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI);i.putExtra(CalendarContract.Events.TITLE,title);i.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,start);i.putExtra(CalendarContract.EXTRA_EVENT_END_TIME,start+1800000);startActivity(i);}catch(Exception e){Toast.makeText(MainActivity.this,"캘린더 앱을 열 수 없습니다.",Toast.LENGTH_SHORT).show();}});}},"GifticonCalendar");
+ web.addJavascriptInterface(new Object(){@JavascriptInterface public void save(String json,String name){runOnUiThread(()->{if(backup!=null)return;backup=json;try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,SAVE);}catch(Exception e){backup=null;Toast.makeText(MainActivity.this,"저장 위치를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}});}},"GifticonFiles");
  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
  }
- @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==PICK && pending!=null){pending.onReceiveValue(result==RESULT_OK && data!=null && data.getData()!=null?new Uri[]{data.getData()}:null);pending=null;}}
- @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+ @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==SAVE){String value=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&value!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException();out.write(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));out.flush();Toast.makeText(this,"JSON 백업 저장 완료",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"백업 저장 실패",Toast.LENGTH_SHORT).show();}}return;}if(req==PICK && pending!=null){pending.onReceiveValue(result==RESULT_OK && data!=null && data.getData()!=null?new Uri[]{data.getData()}:null);pending=null;}}
+ @Override public void onBackPressed(){web.evaluateJavascript("window.back15 ? window.back15() : false",v->{if("false".equals(v))finish();});}
 }
