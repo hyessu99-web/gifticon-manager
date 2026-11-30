@@ -1594,16 +1594,19 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
             let worker;
             try {
               worker = await prepareTess(); check();
+              const fullCanvas17=await cropAndScaleForOcr(source,0,1,2,0,1,false);check();
+              const complete17=()=>['brand','title','expiry'].every(k=>{const v=[...new Set(readings.map(r=>r.parsed[k]).filter(Boolean))];return v.length===1;}) && (lastBarcodeCode||new Set(readings.map(r=>normalizeCode(r.parsed.code)).filter(Boolean)).size===1);
               for(const psm of ['11','6']) {
                 check(); await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});check();
-                const canvas=await cropAndScaleForOcr(source,0,1,2,0,1,false);check();check();const d=(await worker.recognize(canvas)).data;
+                const d=(await worker.recognize(fullCanvas17)).data;
                 check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
+                if(d.confidence>=85&&complete17())break;
               }
               // Overlapping tiles cover the entire image, independent of coupon layout.
               const tiles = [[0,.55,0,1],[.45,1,0,1],[0,.55,0,.55],[0,.55,.45,1],[.45,1,0,.55],[.45,1,.45,1]];
               await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
               const tileTexts=[];
-              for(let i=0;i<tiles.length;i++) { check();
+              for(let i=0;i<tiles.length&&!complete17();i++) { check();
                 ocrStatus.textContent=`작은 글씨 확대 탐색 ${i+1}/${tiles.length}...`;
                 const [top,bottom,left,right]=tiles[i];
                 const canvas=await cropAndScaleForOcr(source,top,bottom,4,left,right,false);
@@ -1611,17 +1614,19 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
                 check(); if(d.text.trim()) {tileTexts.push(d.text);readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 확대',confidence:d.confidence});}
               }
               // Re-read detected text lines in the original coordinate system.
+              if(!complete17()){
               const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=source;});
-              const full=await cropAndScaleForOcr(source,0,1,2,0,1,false);
+              const full=fullCanvas17;
               check();const result=(await worker.recognize(full,{}, {blocks:true})).data;check();
               const lines=(result.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
               const factor=(full.width-48)/img.width;
               const candidates=lines.filter(l=>l.bbox && l.bbox.y1-l.bbox.y0<55 && l.confidence<90 && /[가-힣0-9]/.test(l.text||'')).slice(0,10);
               await worker.setParameters({tessedit_pageseg_mode:'7'});
-              for(const l of candidates){check();const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
+              for(const l of candidates){if(complete17())break;check();const b=l.bbox;const clamp=v=>Math.max(0,Math.min(1,v));
                 const c=await cropAndScaleForOcr(source,clamp((b.y0-32)/(factor*img.height)),clamp((b.y1-16)/(factor*img.height)),5,clamp((b.x0-32)/(factor*img.width)),clamp((b.x1-16)/(factor*img.width)),false);
                 check();const d=(await worker.recognize(c)).data;
                 check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract 행 확대',confidence:d.confidence});
+              }
               }
 
             } catch(e) { if(token!==generation15)throw Error('cancelled'); if(worker) { tessWorkerPromise=null; await worker.terminate().catch(()=>{}); } if(!readings.length) throw e; }
