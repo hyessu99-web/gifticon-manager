@@ -2446,19 +2446,15 @@ function gpsSync17(){if(!window.GifticonGps)return;const brands=[...new Set(coup
 function gpsDraw17(){const root=document.getElementById('gpsContent17');if(!window.GifticonGps){root.innerHTML='<p>매장 접근 알림은 안드로이드 APK 설치 이용자만 사용할 수 있어요.</p><p style="color:#b91c1c;font-weight:bold">아이폰은 GPS 매장 접근 알림을 사용할 수 없습니다.</p>';return;}root.innerHTML='<label><input type="checkbox" id="gpsOn17"> 매장 접근 알림 사용</label><p>감지 거리 <select id="gpsRadius17">'+[50,100,150,200,500].map(n=>'<option value="'+n+'">'+n+'m</option>').join('')+'</select></p><p>위치정보는 주변 매장 검색을 위해 Cloudflare 및 카카오에 전송됩니다. 앱은 이동 경로를 저장하지 않습니다.</p><p>무료 검색 한도 초과 시 알림 검색이 중단됩니다.</p>';const on=document.getElementById('gpsOn17'),radius=document.getElementById('gpsRadius17');on.checked=localStorage.getItem('gpsEnabled17')==='1';radius.value=localStorage.getItem('gpsRadius17')||'150';on.onchange=()=>{if(on.checked&&localStorage.getItem('gpsConsent17')!=='1'){if(!confirm('주변 매장 검색 및 접근 알림을 위해 위치정보를 Cloudflare와 카카오에 전송하는 데 동의하시겠습니까?')){on.checked=false;return;}localStorage.setItem('gpsConsent17','1');}localStorage.setItem('gpsEnabled17',on.checked?'1':'0');gpsSync17();};radius.onchange=()=>{localStorage.setItem('gpsRadius17',radius.value);gpsSync17();};}
 gpsBtn17.onclick=()=>{gpsDraw17();gps17.showModal();};document.getElementById('gpsClose17').onclick=()=>gps17.close();
 const oldBack17=window.back15;window.back15=()=>{if(gps17.open){gps17.close();return true;}return oldBack17();};
-const exit17=document.createElement('dialog');exit17.style.cssText='border:0;border-radius:20px;padding:24px;width:min(85vw,340px);box-sizing:border-box';exit17.innerHTML='<p style="font-weight:bold;text-align:center">기프티콘함을 종료하시겠습니까?</p><div style="display:flex;gap:8px"><button id="exitNo17" style="flex:1">아니오</button><button id="exitYes17" class="primary" style="flex:1">예</button></div>';document.body.append(exit17);let leaving17=false;const prevBack17=window.back15;window.back15=()=>{if(exit17.open){exit17.close();return true;}const other=[...document.querySelectorAll('dialog[open]')].pop();if(other&&other.querySelector('#apkClose17')){other.close();return true;}if(prevBack17())return true;exit17.showModal();return true;};exit17.querySelector('#exitNo17').onclick=()=>exit17.close();exit17.querySelector('#exitYes17').onclick=()=>{exit17.close();if(window.GifticonExit){window.GifticonExit.finish();return;}leaving17=true;history.back();};if(!window.GifticonFiles){
-const armBack17=()=>{if(!history.state?.gifticonGuard17)history.pushState({gifticonGuard17:true},'',location.href);};
-armBack17();
-let interacted17=false;
-const activateBack17=()=>{if(interacted17)return;interacted17=true;history.replaceState({gifticonGuard17:false},'',location.href);armBack17();};
-document.addEventListener('click',activateBack17,true);
-document.addEventListener('touchend',activateBack17,true);
-document.addEventListener('keydown',activateBack17,true);
-window.addEventListener('pageshow',()=>{leaving17=false;armBack17();});
-const handleBack17=()=>{try{window.back15();}catch(e){if(!exit17.open)exit17.showModal();}};
-window.addEventListener('popstate',()=>{if(leaving17){if(history.state?.gifticonGuard17===false)history.back();return;}armBack17();handleBack17();});
-if(window.navigation)window.navigation.addEventListener('navigate',e=>{if(leaving17||e.navigationType!=='traverse'||!e.cancelable)return;if(e.destination.sameDocument)return;e.preventDefault();handleBack17();});
-window.addEventListener('beforeunload',e=>{if(!leaving17&&interacted17){e.preventDefault();e.returnValue='';}});
+const exit17=document.createElement('dialog');exit17.style.cssText='border:0;border-radius:20px;padding:24px;width:min(85vw,340px);box-sizing:border-box';exit17.innerHTML='<p style="font-weight:bold;text-align:center">기프티콘함을 종료하시겠습니까?</p><div style="display:flex;gap:8px"><button id="exitNo17" style="flex:1">아니오</button><button id="exitYes17" class="primary" style="flex:1">예</button></div>';document.body.append(exit17);let leaving17=false,watcher17=null;
+const prevBack17=window.back15;
+function armWatcher17(){if(leaving17||window.GifticonFiles||!window.CloseWatcher||watcher17)return;watcher17=new CloseWatcher();watcher17.addEventListener('close',()=>{watcher17=null;window.back15();armWatcher17();});}
+window.back15=()=>{if(exit17.open){exit17.close();return true;}const other=[...document.querySelectorAll('dialog[open]')].pop();if(other&&other.querySelector('#apkClose17')){other.close();return true;}if(prevBack17())return true;if(other){other.close();return true;}exit17.showModal();return true;};
+exit17.querySelector('#exitNo17').onclick=()=>exit17.close();
+exit17.querySelector('#exitYes17').onclick=()=>{leaving17=true;watcher17?.destroy();watcher17=null;exit17.close();if(window.GifticonExit){window.GifticonExit.finish();return;}window.close();if(history.state?.gifticonGuard17)history.back();else if(history.length>1)history.back();};
+if(!window.GifticonFiles){
+if(window.CloseWatcher){armWatcher17();window.addEventListener('pageshow',()=>{leaving17=false;armWatcher17();});}
+else {const arm=()=>{if(!history.state?.gifticonGuard17)history.pushState({...history.state,gifticonGuard17:true},'',location.href);};arm();window.addEventListener('popstate',()=>{if(leaving17)return;arm();window.back15();});}
 }
 const apk17=document.createElement('button');apk17.id='apk17';apk17.textContent='APK 다운로드';document.getElementById('cameraAppBtn').after(apk17);
 const actionStyle17=document.createElement('style');actionStyle17.textContent='#appActions17>button{min-width:0;padding:8px 1px;font-size:clamp(9px,2.65vw,12px);white-space:nowrap;letter-spacing:-.5px}#appActions17>small,#appActions17>progress,#bulkBar15{grid-column:1/-1}';document.head.append(actionStyle17);
