@@ -10,12 +10,12 @@ import android.webkit.*;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
- private WebView web;
+ private WebView web; private GpsMonitor gps; private ApkUpdater updater;
  private ValueCallback<Uri[]> pending;
  private static final int PICK=41, SAVE=42; private String backup;
  @Override public void onCreate(Bundle b){
  super.onCreate(b);
- web=new WebView(this);
+ gps=new GpsMonitor(this); updater=new ApkUpdater(this); web=new WebView(this);
  android.widget.FrameLayout root=new android.widget.FrameLayout(this);
  root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
  getWindow().setStatusBarColor(0xfffaf5fc);
@@ -57,9 +57,13 @@ public class MainActivity extends Activity {
  }});
  web.addJavascriptInterface(new Object(){@JavascriptInterface public void save(String json,String name){runOnUiThread(()->{if(backup!=null)return;backup=json;try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,SAVE);}catch(Exception e){backup=null;Toast.makeText(MainActivity.this,"저장 위치를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}});}},"GifticonFiles");
  web.addJavascriptInterface(new Object(){@JavascriptInterface public void open(){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/hyessu99-web/gifticon-manager/releases")));}catch(Exception e){Toast.makeText(MainActivity.this,"배포 페이지를 열 수 없습니다.",Toast.LENGTH_SHORT).show();}});}},"GifticonUpdate");
+ web.addJavascriptInterface(new Object(){@JavascriptInterface public void configure(boolean on,int radius,String brands){gps.configure(on,radius,brands);}},"GifticonGps");
+ web.addJavascriptInterface(new Object(){@JavascriptInterface public void check(){updater.check();}},"GifticonAutoUpdate");
+ updater.check();
  web.addJavascriptInterface(new Object(){@JavascriptInterface public void finish(){runOnUiThread(()->MainActivity.this.finish());}},"GifticonExit");
  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
  }
  @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==SAVE){String value=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&value!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException();out.write(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));out.flush();Toast.makeText(this,"JSON 백업 저장 완료",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"백업 저장 실패",Toast.LENGTH_SHORT).show();}}return;}if(req==PICK && pending!=null){java.util.ArrayList<Uri> uris=new java.util.ArrayList<>();if(result==RESULT_OK&&data!=null){if(data.getClipData()!=null){for(int j=0;j<data.getClipData().getItemCount();j++)uris.add(data.getClipData().getItemAt(j).getUri());}else if(data.getData()!=null)uris.add(data.getData());}pending.onReceiveValue(uris.isEmpty()?null:uris.toArray(new Uri[0]));pending=null;}}
+ @Override protected void onDestroy(){gps.destroy();super.onDestroy();}
  @Override public void onBackPressed(){web.evaluateJavascript("window.back15 ? window.back15() : false",v->{if("false".equals(v))finish();});}
 }
