@@ -1368,7 +1368,9 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         const candidates = [];
         for (const line of lines) {
           if (/20\d{2}\s*[.\-/년넌]|까지|유효기간|만료|원\b/.test(line)) continue;
-          const fixedLine = line.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+          // Preserve printed letters; never silently coerce O or I into digits.
+          const fixedLine = line;
+          if (/[A-Za-z][A-Za-z0-9 -]*\d|\d[A-Za-z0-9 -]*[A-Za-z]/.test(line)) continue;
           const matches = fixedLine.match(/(?:\d[\s\-]*){12,20}/g) || [];
           for (const m of matches) {
             const digits = m.replace(/\D/g, '');
@@ -1401,7 +1403,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
       }
 
       async function detectBarcodeFromDataUrl(dataUrl) {
-        if (!('BarcodeDetector' in window)) return { code: '', boxRatio: null };
+        
         try {
           const img = await new Promise((resolve, reject) => {
             const i = new Image();
@@ -1409,8 +1411,17 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
             i.onerror = reject;
             i.src = dataUrl;
           });
-          const detector = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'itf', 'qr_code', 'codabar'] });
-          const results = await detector.detect(img);
+          let results = [];
+          if ('BarcodeDetector' in window) {
+            try { const formats = await BarcodeDetector.getSupportedFormats(); const wanted = ['code_128','code_39','ean_13','ean_8','itf','qr_code','codabar'].filter(f=>formats.includes(f)); if(wanted.length) results=await new BarcodeDetector({formats:wanted}).detect(img); } catch {}
+          }
+          if (!results.length && window.GifticonFiles) {
+            try {
+              const { BrowserMultiFormatReader } = await import('https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm');
+              const result = await new BrowserMultiFormatReader().decodeFromImageElement(img);
+              results=[{rawValue:result.getText()}];
+            } catch {}
+          }
           for (const r of results) {
             const raw = String(r.rawValue || '').trim();
             if (/^[A-Z0-9]{10,24}$/.test(normalizeCode(raw)) && /^[A-Z0-9\s-]+$/i.test(raw) && /\d/.test(raw)) {
@@ -1589,7 +1600,7 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
             check(); if(txt.trim()) readings.push({txt, parsed:parseCouponText(txt), engine:'PaddleOCR'});
           } catch(e) { check(); paddleError = e.message || '초기화 실패'; }
           const first = readings[0]?.parsed;
-          if (!first || !first.brand || !first.title || !first.expiry || (!lastBarcodeCode && !first.code)) {
+          if (!first || !first.brand || !first.title || !first.expiry || (!lastBarcodeCode && (!first.code || (window.GifticonFiles && /[O0]/.test(first.code))))) {
             ocrStatus.textContent = 'Tesseract 보조 엔진으로 전체 이미지 분석 중...';
             let worker;
             try {
@@ -1600,7 +1611,7 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
                 check(); await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});check();
                 const d=(await worker.recognize(fullCanvas17)).data;
                 check(); if(d.text.trim()) readings.push({txt:d.text,parsed:parseCouponText(d.text),engine:'Tesseract'});
-                if(d.confidence>=85&&complete17())break;
+                if(d.confidence>=85&&complete17()&&!(window.GifticonFiles&&!lastBarcodeCode&&/[O0]/.test(readings[0]?.parsed.code||'')))break;
               }
               // Overlapping tiles cover the entire image, independent of coupon layout.
               const tiles = [[0,.55,0,1],[.45,1,0,1],[0,.55,0,.55],[0,.55,.45,1],[.45,1,0,.55],[.45,1,.45,1]];
