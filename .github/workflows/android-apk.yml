@@ -63,7 +63,13 @@ jobs:
           keyfile=$(mktemp)
           trap 'rm -f "$keyfile"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
-          keytool -list -keystore "$keyfile" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
+          echo "Checking PKCS12 keystore and configured alias"
+          if ! keytool -list -keystore "$keyfile" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS"; then
+            echo "Configured alias validation failed. Checking whether the keystore can be opened."
+            keytool -list -keystore "$keyfile" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD
+            exit 1
+          fi
+          echo "Keystore validation passed"
           tools="$ANDROID_HOME/build-tools/35.0.0"
           if [ ! -x "$tools/apksigner" ]; then sdkmanager 'build-tools;35.0.0' >/dev/null; fi
           mkdir -p signed
