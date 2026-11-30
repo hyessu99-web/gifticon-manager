@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
  web.addJavascriptInterface(new Object(){@JavascriptInterface public void configure(boolean on,int radius,String brands){gps.configure(on,radius,brands);}},"GifticonGps");
  web.addJavascriptInterface(new Object(){@JavascriptInterface public void check(){updater.check();}},"GifticonAutoUpdate");
  updater.check();
+ web.addJavascriptInterface(new Object(){@JavascriptInterface public void finish(){runOnUiThread(()->MainActivity.this.finish());}},"GifticonExit");
  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
  }
  @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==SAVE){String value=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&value!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){if(out==null)throw new java.io.IOException();out.write(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));out.flush();Toast.makeText(this,"JSON 백업 저장 완료",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"백업 저장 실패",Toast.LENGTH_SHORT).show();}}return;}if(req==PICK && pending!=null){java.util.ArrayList<Uri> uris=new java.util.ArrayList<>();if(result==RESULT_OK&&data!=null){if(data.getClipData()!=null){for(int j=0;j<data.getClipData().getItemCount();j++)uris.add(data.getClipData().getItemAt(j).getUri());}else if(data.getData()!=null)uris.add(data.getData());}pending.onReceiveValue(uris.isEmpty()?null:uris.toArray(new Uri[0]));pending=null;}}
