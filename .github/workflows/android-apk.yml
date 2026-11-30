@@ -35,7 +35,7 @@ jobs:
           path: test-failure.png
   build:
     needs: browser-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -49,9 +49,31 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html manifest.webmanifest icon-192.png icon-512.png cat-192.png cat-512.png icon-cat.svg sw.js android/app/src/main/assets/
-      - name: Build debug APK
-        run: gradle -p android assembleDebug
+      - name: Build unsigned release APK
+        run: gradle -p android assembleRelease
+      - name: Validate keystore and sign release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keyfile=$(mktemp)
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          keytool -list -keystore "$keyfile" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$tools/apksigner" ]; then sdkmanager 'build-tools;35.0.0' >/dev/null; fi
+          mkdir -p signed
+          "$tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk signed/aligned.apk
+          "$tools/apksigner" sign --ks "$keyfile" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out signed/gifticon-release.apk signed/aligned.apk
+          "$tools/apksigner" verify --verbose --print-certs signed/gifticon-release.apk
+          sha256sum signed/gifticon-release.apk > signed/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: gifticon-android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: gifticon-android-signed
+          path: |
+            signed/gifticon-release.apk
+            signed/SHA256SUMS.txt
