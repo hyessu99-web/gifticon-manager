@@ -1266,7 +1266,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
       function parseCouponText(rawText, options = {}) {
         let text = String(rawText || '').normalize('NFKC').replace(/\r/g, '\n').replace(/(?<=\d)[ \t]+(?=\d(?:[ \t]*\d)*[ \t]*[년월일])/g, '');
         for(const b of KNOWN_BRANDS){if(/^[가-힣]{3,}$/.test(b)) text=text.replace(new RegExp([...b].join('[ \\t]*'),'g'),b);}
-        const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+        const lines = text.split('\n').map((l) => l.trim()).filter(Boolean).filter(l=>!/완주한 코스 보기|당첨된 경품은|본 이벤트는|이벤트 참여 방법/.test(l));
         const compact = lines.join(' ');
         const noSpace = compact.replace(/\s+/g, '').toLowerCase();
 
@@ -1294,15 +1294,15 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         }
 
         // 2) 브랜드 판별 (확실한 근거가 있을 때만 채움)
-        let brand = '';
+        let brand = /네이버\s*페이/.test(text) ? '네이버페이' : /컬쳐\s*랜드/.test(text) ? '컬쳐랜드' : '';
         const bracketMatch = compact.match(/\[([가-힣A-Za-z0-9&\s·\-]{2,20})\]/);
-        if (bracketMatch) {
+        if (!brand && bracketMatch) {
           const cand = bracketMatch[1].trim();
           if (!/^(hot|ice|take-out|takeout|b)$/i.test(cand)) {
             // 알려진 브랜드와 유사하면 표준명 사용, 아니면 대괄호 안 브랜드명 사용
             const candNoSpace = cand.replace(/\s+/g, '').toLowerCase();
             const matchedKnown = /^메가.{0,6}커피$/.test(candNoSpace) ? '메가MGC커피' : KNOWN_BRANDS.find((b) => candNoSpace.includes(b.replace(/\s+/g, '').toLowerCase()));
-            brand = matchedKnown || (/^[가-힣A-Za-z][가-힣A-Za-z0-9& ·-]+$/.test(cand) ? cand : '');
+            brand = matchedKnown || '';
           }
         }
         if (!brand) {
@@ -1377,7 +1377,8 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
             }
           }
         }
-        if (candidates.length > 0) {
+        const mixed = lines.map(l=>l.replace(/^(?:쿠폰\s*번호|인증\s*번호|교환\s*번호|PIN)\s*[:：]?\s*/i,'').trim()).filter(l=>/^[A-Z0-9][A-Z0-9 -]{7,29}$/i.test(l)&&/[A-Z]/i.test(l)&&/\d/.test(l)&&normalizeCode(l).length>=10&&normalizeCode(l).length<=24).map(normalizeCode); if(new Set(mixed).size===1) code=formatCodeDisplay(mixed[0]);
+        if (!code && candidates.length > 0) {
           candidates.sort((a, b) => {
             const pa = (a.length === 12 || a.length === 16) ? 1 : 0;
             const pb = (b.length === 12 || b.length === 16) ? 1 : 0;
@@ -1392,7 +1393,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
         const koreanAmount=text.match(/(\d+)\s*천\s*원/); if(koreanAmount)amount=String(Number(koreanAmount[1])*1000); const amtMatch = text.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})\s*원/);
         if (amtMatch) amount = amtMatch[1].replace(/,/g, '');
 
-        const isAmountType = /금액권|상품권|잔액|충전권|포인트권|원권/i.test(compact.replace(/\s+/g,''));
+        const isAmountType = /금액권|상품권|잔액|충전권|포인트권|원권|네이버페이포인트/i.test(compact.replace(/\s+/g,''));
         if(isAmountType && amount && !title) title='상품권 '+Number(amount).toLocaleString('ko-KR')+'원';
         const couponType = isAmountType ? 'amount' : 'exchange';
 
@@ -1412,7 +1413,7 @@ header{padding-top:calc(env(safe-area-inset-top, 0px) + 5px)!important}.header-t
           const results = await detector.detect(img);
           for (const r of results) {
             const raw = String(r.rawValue || '').trim();
-            if (/^\d{12,20}$/.test(normalizeCode(raw)) && /^[\d\s-]+$/.test(raw)) {
+            if (/^[A-Z0-9]{10,24}$/.test(normalizeCode(raw)) && /^[A-Z0-9\s-]+$/i.test(raw) && /\d/.test(raw)) {
               const bb = r.boundingBox;
               const boxRatio = bb && img.height ? {
                 left: Math.max(0, bb.x / img.width),
@@ -2124,12 +2125,12 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
       // JSON 백업 및 복원
       function exportJsonBackup() {
         const payload = { app: 'gifticon-local', version: SCHEMA_VERSION, exportedAt: new Date().toISOString(), coupons };
-        if(window.GifticonFiles){window.GifticonFiles.save(JSON.stringify(payload),`gifticon-backup-${todayStr()}.json`);return;}
+        if(window.GifticonFiles){window.GifticonFiles.save(JSON.stringify(payload),`기프티콘함_백업_${todayStr().replace(/-/g,'')}_${new Date().toTimeString().slice(0,5).replace(':','')}.json`);return;}
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `gifticon-backup-${todayStr()}.json`;
+        a.download = `기프티콘함_백업_${todayStr().replace(/-/g,'')}_${new Date().toTimeString().slice(0,5).replace(':','')}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('백업 다운로드를 요청했어요. 다운로드 목록을 확인해 주세요.');
@@ -2137,6 +2138,7 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
 
       async function importJsonBackup(file) {
         if (!file) return;
+        if (!/\.json$/i.test(file.name)) { showToast('JSON 백업 파일만 선택해 주세요.'); return; }
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
@@ -2215,7 +2217,7 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
       // 이벤트 바인딩
       document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter));sortSelect.value=currentSort;
       document.querySelectorAll('#views14 button').forEach(b=>b.onclick=()=>{view14=b.dataset.view;prefs14.view=view14;savePrefs14();render()});
-      const settings14=document.createElement('dialog');settings14.id='settings14';settings14.innerHTML='<h2 style="position:sticky;top:0;background:#faf5fc;z-index:2;display:flex;justify-content:space-between;align-items:center">🐱 환경 설정 <button id="close14" aria-label="닫기">✕</button></h2><label>앱 실행 시 기본 화면<select id="prefFilter14"><option value="all">전체</option><option value="active">사용 가능</option><option value="soon">임박</option><option value="expired">만료됨</option><option value="used">사용 완료</option></select></label><label>기본 보기 방식<select id="prefView14"><option value="grid">갤러리형 (3열)</option><option value="compact">간략형</option><option value="detail">상세형</option></select></label><label>기본 정렬<select id="prefSort14">'+sortSelect.innerHTML+'</select></label><label>만료 임박 기준<select id="prefSoon14"><option>3</option><option>7</option><option>14</option><option>30</option></select>일</label><button id="save14" class="primary">설정 저장</button><h3>데이터 관리</h3><div id="data15"></div><h3>앱 정보</h3><details><summary>이용 안내 및 주의사항</summary><p>기프티콘함은 무료 관리 보조 도구이며 발행처와 무관합니다. OCR 결과는 원본과 비교해 주세요. 최초 모델 다운로드는 시간이 걸릴 수 있습니다. 실제 사용 여부, 잔액 및 만료일은 발행처에서 확인하세요. 공식 배포 링크를 이용하고 업데이트 전 백업하세요.</p></details><details><summary>개인정보 및 데이터 관리</summary><p>쿠폰 정보와 이미지는 기기 내부에 저장됩니다. 앱 삭제, 기기 변경, 브라우저 초기화 전 JSON 백업을 권장합니다. 쿠폰 번호와 백업 파일을 타인에게 공유하지 마세요. OCR 모델 다운로드에는 인터넷이 필요할 수 있습니다.</p></details><p>앱 버전 V16_261129 · 개발자: 용돈벌기</p><p>소중한 선물, 잊지 말고 사용해요! 🎁</p>';document.body.append(settings14);
+      const settings14=document.createElement('dialog');settings14.id='settings14';settings14.innerHTML='<h2 style="position:sticky;top:0;background:#faf5fc;z-index:2;display:flex;justify-content:space-between;align-items:center">🐱 환경 설정 <button id="close14" aria-label="닫기">✕</button></h2><label>앱 실행 시 기본 화면<select id="prefFilter14"><option value="all">전체</option><option value="active">사용 가능</option><option value="soon">임박</option><option value="expired">만료됨</option><option value="used">사용 완료</option></select></label><label>기본 보기 방식<select id="prefView14"><option value="grid">갤러리형 (3열)</option><option value="compact">간략형</option><option value="detail">상세형</option></select></label><label>기본 정렬<select id="prefSort14">'+sortSelect.innerHTML+'</select></label><label>만료 임박 기준<select id="prefSoon14"><option>3</option><option>7</option><option>14</option><option>30</option></select>일</label><button id="save14" class="primary">설정 저장</button><h3>데이터 관리</h3><div id="data15"></div><h3>앱 정보</h3><details><summary>이용 안내 및 주의사항</summary><p>기프티콘함은 무료 관리 보조 도구이며 발행처와 무관합니다. OCR 결과는 원본과 비교해 주세요. 최초 모델 다운로드는 시간이 걸릴 수 있습니다. 실제 사용 여부, 잔액 및 만료일은 발행처에서 확인하세요. 공식 배포 링크를 이용하고 업데이트 전 백업하세요.</p></details><details><summary>개인정보 및 데이터 관리</summary><p>쿠폰 정보와 이미지는 기기 내부에 저장됩니다. 앱 삭제, 기기 변경, 브라우저 초기화 전 JSON 백업을 권장합니다. 쿠폰 번호와 백업 파일을 타인에게 공유하지 마세요. OCR 모델 다운로드에는 인터넷이 필요할 수 있습니다.</p></details><p>앱 버전 V17_261201 · 개발자: 용돈벌기</p><p>소중한 선물, 잊지 말고 사용해요! 🎁</p>';document.body.append(settings14);
       const el14=id=>document.getElementById(id);
       el14('settingsBtn14').onclick=()=>{el14('prefFilter14').value=prefs14.filter;el14('prefView14').value=prefs14.view;el14('prefSort14').value=prefs14.sort;el14('prefSoon14').value=prefs14.soon;settings14.showModal()};
       el14('close14').onclick=()=>settings14.close();['storageBadge','backupJsonBtn','openRestoreBtn'].forEach(id=>el14('data15').append(el14(id))); el14('openRestoreBtn').addEventListener('click',()=>settings14.close()); el14('storageBadge').addEventListener('click',()=>settings14.close());
@@ -2243,7 +2245,7 @@ async function runOcrInternal(forceOverwrite = false, token= generation15) { con
       });
 
       document.getElementById('quickManualBtn').addEventListener('click', () => openEditModal(null, ''));
-      const picker16=document.createElement('dialog');picker16.innerHTML='<h2>🐱 사진 등록 <button id="closePicker16" aria-label="닫기" style="float:right">✕</button></h2><button id="single16">사진 등록</button> <button id="multi16">여러 장 등록</button><p style="font-size:13px">내 파일에서 여러 장을 선택하려면 첫 사진을 길게 누른 뒤 나머지 사진을 선택해 주세요.</p>';document.body.append(picker16);
+      const picker16=document.createElement('dialog');picker16.innerHTML='<h2>🐱 사진 등록 <button id="closePicker16" aria-label="닫기" style="float:right">✕</button></h2><button id="single16">사진 등록</button> <button id="multi16">여러 장 등록</button><p style="font-size:13px">내 파일에서 여러 장을 선택하려면 첫 사진을 길게 누른 뒤 나머지 사진을 선택해 주세요.</p><p>등록 전 자동 인식 결과를 꼭 확인해 주세요.</p>';document.body.append(picker16);
 const multiInput16=document.createElement('input');multiInput16.type='file';multiInput16.accept='image/*';multiInput16.setAttribute('multiple','');multiInput16.multiple=true;multiInput16.hidden=true;document.body.append(multiInput16);
 document.getElementById('quickPhotoBtn').onclick=()=>picker16.showModal();
 document.getElementById('closePicker16').onclick=()=>picker16.close();
@@ -2403,7 +2405,7 @@ const help16=document.createElement('dialog');help16.id='help16';help16.setAttri
 <h3>8. 앱 업데이트</h3><p>웹 및 설치형 웹 앱은 일반적으로 재설치 없이 최신 기능을 이용할 수 있습니다. 신규 버전 안내에서 지금 업데이트 또는 나중에 업데이트를 선택하거나 X로 닫을 수 있습니다. 동일 버전 오류 수정은 별도 안내 없이 반영될 수 있습니다. APK는 설치 확인이 필요합니다.</p>
 <h3>9. 이용 시 주의사항</h3><ul style="padding-left:20px"><li>데이터는 기기 내부에 저장되며 기기 간 자동 동기화되지 않습니다. 웹과 APK 저장소는 별도입니다.</li><li>브라우저 데이터 삭제, 기기 변경, 앱 삭제 등으로 데이터가 손실될 수 있습니다. 주기적으로 JSON 백업을 하세요.</li><li>백업 파일에는 쿠폰 번호 등 중요한 정보가 포함되므로 타인에게 공유하지 마세요.</li><li>OCR 결과, 유효기간, 실제 사용 가능 여부 및 잔액은 사용자가 직접 확인해야 합니다.</li></ul>
 <p style="background:#f1e8fa;border-radius:12px;padding:12px"><b>이용자 책임 안내</b><br>본 서비스는 개인용 기프티콘 관리 보조 도구입니다. 쿠폰 정보 확인, 사용 여부 및 잔액 관리, 백업과 보관은 이용자 본인의 책임입니다. 이용자의 확인 누락, 오입력, 백업 미실시 또는 부주의로 발생한 쿠폰 만료, 데이터 손실 및 금전적 손해는 이용자 본인이 책임집니다.</p></div>`;document.body.append(help16);document.getElementById('helpBtn16').onclick=()=>help16.showModal();document.getElementById('helpClose16').onclick=()=>help16.close();
-window.back15=()=>{if(help16.open){help16.close();return true;}if(batchDialog16.open){stopBatch16();return true;}if(picker16.open){picker16.close();return true;}if(update16.open){update16.close();return true;}const dialogs=[storageModal,restoreModal,deductModal,editModal,detailModal];const m=dialogs.find(x=>x.classList.contains('open'));if(m){if(m===editModal)cancelOcr15();else m.classList.remove('open');return true;}if(settings14.open){settings14.close();return true;}if(bulk15){document.getElementById('cancel15').click();return true;}return confirm('앱을 종료할까요?')?false:true;};
+window.back15=()=>{if(help16.open){help16.close();return true;}if(batchDialog16.open){stopBatch16();return true;}if(picker16.open){picker16.close();return true;}if(update16.open){update16.close();return true;}const dialogs=[storageModal,restoreModal,deductModal,editModal,detailModal];const m=dialogs.find(x=>x.classList.contains('open'));if(m){if(m===editModal)cancelOcr15();else m.classList.remove('open');return true;}if(settings14.open){settings14.close();return true;}if(bulk15){document.getElementById('cancel15').click();return true;}return confirm('기프티콘함을 종료하시겠습니까?')?false:true;};
 loadAndRecoverStorage().then(render);
       const ready = document.getElementById('ocrReady');
       const progress = document.getElementById('ocrProgress');
@@ -2428,9 +2430,9 @@ loadAndRecoverStorage().then(render);
 const update16=document.createElement('dialog');update16.innerHTML='<h2>🐱 새 버전 안내 <button id="closeUpdate16" aria-label="닫기" style="float:right">✕</button></h2><p id="versionText16"></p><p id="notes16"></p><button id="now16" class="primary">지금 업데이트</button> <button id="later16">나중에 업데이트</button>';document.body.append(update16);document.getElementById('notes16').style.whiteSpace='pre-line';
 let offered16=false,latest16=null;const native16=location.hostname==='appassets.androidplatform.net';const public16='https://hyessu99-web.github.io/gifticon-manager/';
 document.getElementById('closeUpdate16').onclick=document.getElementById('later16').onclick=()=>update16.close();
-async function checkUpdate16(){if(offered16||!navigator.onLine||ocrBusy||batch16||document.querySelector('dialog[open],.modal.open'))return;try{const res=await fetch(public16+'version.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;const v=await res.json();if(!Number.isInteger(v.code)||v.code<=16)return;latest16=v;document.getElementById('versionText16').textContent='V16_261129 → '+v.version;document.getElementById('notes16').textContent=String(v.notes||'');offered16=true;update16.showModal();}catch{}}
+async function checkUpdate16(){if(offered16||!navigator.onLine||ocrBusy||batch16||document.querySelector('dialog[open],.modal.open'))return;try{const res=await fetch(public16+'version.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;const v=await res.json();if(!Number.isInteger(v.code)||v.code<=17)return;latest16=v;document.getElementById('versionText16').textContent='V17_261201 → '+v.version;document.getElementById('notes16').textContent=String(v.notes||'');offered16=true;update16.showModal();}catch{}}
 document.getElementById('now16').onclick=async()=>{const btn=document.getElementById('now16');if(!latest16){update16.close();showToast('이미 최신 버전이에요.');return;}if(native16){if(window.GifticonUpdate)window.GifticonUpdate.open();else showToast('공식 배포 페이지에서 APK를 다운로드해 주세요.');update16.close();return;}btn.disabled=true;btn.textContent='업데이트 확인 중…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await Promise.race([reg.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),10000))]);const url=new URL(public16);url.searchParams.set('update',String(latest16.code));location.replace(url.href);}catch{btn.disabled=false;btn.textContent='다시 시도';document.getElementById('notes16').textContent='업데이트 확인에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';}};
-function announceInstalled16(){if(native16||offered16||ocrBusy||batch16||document.querySelector('dialog[open],.modal.open'))return;try{if(localStorage.getItem('gifticon_release_notice_V16_261129_batch_help'))return;}catch{}offered16=true;document.getElementById('versionText16').textContent='V16_261129 업데이트 완료';document.getElementById('notes16').textContent="① 여러 장 등록 오류 수정 및 다중 파일 선택 개선\n② 사용법 아이콘 및 이용 안내 추가";const now=document.getElementById('now16'),later=document.getElementById('later16');now.hidden=true;now.style.display='none';later.textContent='확인';update16.addEventListener('close',()=>{try{localStorage.setItem('gifticon_release_notice_V16_261129_batch_help','1');}catch{}now.hidden=false;now.style.removeProperty('display');later.textContent='나중에 업데이트';offered16=false;},{once:true});update16.showModal();}
+function announceInstalled16(){if(offered16||ocrBusy||batch16||document.querySelector('dialog[open],.modal.open'))return;try{if(localStorage.getItem('gifticon_release_notice_V17_261201_dev'))return;}catch{}offered16=true;document.getElementById('versionText16').textContent='V17_261201 업데이트 완료';document.getElementById('notes16').textContent="① 기프티콘 인식 정확도 개선\n② JSON 백업 및 복원 개선\n③ 사용법 및 안내 문구 개선";const now=document.getElementById('now16'),later=document.getElementById('later16');now.hidden=true;now.style.display='none';later.textContent='확인';update16.addEventListener('close',()=>{try{localStorage.setItem('gifticon_release_notice_V17_261201_dev','1');}catch{}now.hidden=false;now.style.removeProperty('display');later.textContent='나중에 업데이트';offered16=false;},{once:true});update16.showModal();}
 setTimeout(async()=>{await checkUpdate16();announceInstalled16();},3000);setInterval(async()=>{await checkUpdate16();announceInstalled16();},60000);
     })();
   </script>
