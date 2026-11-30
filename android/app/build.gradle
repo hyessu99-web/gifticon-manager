@@ -2,6 +2,6 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'kr.gifticon.manager'
  compileSdk 35
- defaultConfig { applicationId 'kr.gifticon.manager'; minSdk 23; targetSdk 35; versionCode 16; versionName 'V16_261129' }
+ defaultConfig { applicationId 'kr.gifticon.manager'; minSdk 23; targetSdk 35; versionCode 17; versionName 'V17_261201' }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
