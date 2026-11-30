@@ -2451,11 +2451,14 @@ const armBack17=()=>{if(!history.state?.gifticonGuard17)history.pushState({gifti
 armBack17();
 let interacted17=false;
 const activateBack17=()=>{if(interacted17)return;interacted17=true;history.replaceState({gifticonGuard17:false},'',location.href);armBack17();};
-document.addEventListener('pointerdown',activateBack17,{capture:true});
-document.addEventListener('click',activateBack17,{capture:true});
-document.addEventListener('keydown',activateBack17,{capture:true});
+document.addEventListener('click',activateBack17,true);
+document.addEventListener('touchend',activateBack17,true);
+document.addEventListener('keydown',activateBack17,true);
 window.addEventListener('pageshow',()=>{leaving17=false;armBack17();});
-window.addEventListener('popstate',()=>{if(leaving17){if(history.state?.gifticonGuard17===false)history.back();return;}armBack17();try{window.back15();}catch(e){exit17.showModal();}});
+const handleBack17=()=>{try{window.back15();}catch(e){if(!exit17.open)exit17.showModal();}};
+window.addEventListener('popstate',()=>{if(leaving17){if(history.state?.gifticonGuard17===false)history.back();return;}armBack17();handleBack17();});
+if(window.navigation)window.navigation.addEventListener('navigate',e=>{if(leaving17||e.navigationType!=='traverse'||!e.cancelable)return;if(e.destination.sameDocument)return;e.preventDefault();handleBack17();});
+window.addEventListener('beforeunload',e=>{if(!leaving17&&interacted17){e.preventDefault();e.returnValue='';}});
 }
 const apk17=document.createElement('button');apk17.id='apk17';apk17.textContent='APK 다운로드';document.getElementById('cameraAppBtn').after(apk17);
 const actionStyle17=document.createElement('style');actionStyle17.textContent='#appActions17>button{min-width:0;padding:8px 1px;font-size:clamp(9px,2.65vw,12px);white-space:nowrap;letter-spacing:-.5px}#appActions17>small,#appActions17>progress,#bulkBar15{grid-column:1/-1}';document.head.append(actionStyle17);
