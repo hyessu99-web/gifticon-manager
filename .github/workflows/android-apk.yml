@@ -12,7 +12,7 @@ on:
       - 'icon-*.png'
       - '.github/workflows/android-apk.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   browser-tests:
     runs-on: ubuntu-24.04
@@ -85,3 +85,10 @@ jobs:
           path: |
             signed/gifticon-release.apk
             signed/SHA256SUMS.txt
+      - name: Publish verified signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="V17_261201-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" signed/gifticon-release.apk signed/SHA256SUMS.txt --target "$GITHUB_SHA" --title "기프티콘함 $tag" --notes "Signed APK; browser regression and signature checks passed." --latest
