@@ -3,14 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'android/**'
-      - 'index.html'
-      - 'tests/**'
-      - 'sw.js'
-      - 'manifest.webmanifest'
-      - 'icon-*.png'
-      - '.github/workflows/android-apk.yml'
+concurrency:
+  group: gifticon-production-apk
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -52,7 +47,7 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp index.html manifest.webmanifest icon-192.png icon-512.png cat-192.png cat-512.png icon-cat.svg sw.js android/app/src/main/assets/
       - name: Build unsigned release APK
-        run: gradle -p android assembleRelease
+        run: gradle -p android assembleRelease -PreleaseVersionCode=$((1000 + GITHUB_RUN_NUMBER))
       - name: Validate keystore and sign release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -90,5 +85,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="V17_261201-${GITHUB_RUN_NUMBER}"
+          tag="V17_261201-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$tag" signed/gifticon-release.apk signed/SHA256SUMS.txt --target "$GITHUB_SHA" --title "기프티콘함 $tag" --notes "Signed APK; browser regression and signature checks passed." --latest
