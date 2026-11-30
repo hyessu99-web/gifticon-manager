@@ -2,6 +2,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'android/**'
       - 'index.html'
@@ -34,6 +35,7 @@ jobs:
           name: browser-test-failure
           path: test-failure.png
   build:
+    if: github.ref == 'refs/heads/main'
     needs: browser-tests
     runs-on: ubuntu-24.04
     steps:
