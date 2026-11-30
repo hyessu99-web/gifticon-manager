@@ -1,4 +1,4 @@
-const CACHE='gifticon-shell-V17_261201';
+const CACHE='gifticon-shell-V17_261201-toolbar2';
 const SHELL=['./','./index.html','./manifest.webmanifest','./cat-192.png','./cat-512.png','./icon-cat.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gifticon-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
